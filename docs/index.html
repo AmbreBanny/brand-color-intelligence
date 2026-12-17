@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>De quelle couleur est votre secteur ? — Brand Color Intelligence</title>
+<meta name="description" content="Data story : l'analyse des logos de plus de 1 300 marques mondiales pour tester les clichés de couleur par secteur.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f6f3ee; --ink: #16151a; --muted: #6b675f; --faint: #a39e94; --rule: #e1dcd3; --bar: #d6d0c6;
+    --dark: #0f0f11; --serif: "Fraunces", Georgia, serif; --sans: "Inter", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.65 var(--sans); -webkit-font-smoothing: antialiased; }
+  .col { max-width: 720px; margin: 0 auto; padding: 0 24px; }
+  .wide { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  .eyebrow { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin: 0 0 18px; font-weight: 500; }
+  h1 { font-family: var(--serif); font-weight: 300; font-size: clamp(44px, 7.5vw, 96px); line-height: .96; letter-spacing: -.025em; margin: 0; }
+  h1 em, h2 em { font-style: italic; }
+  h2 { font-family: var(--serif); font-weight: 300; font-size: clamp(30px, 4.2vw, 46px); line-height: 1.08; letter-spacing: -.015em; margin: 0 0 20px; }
+  h3 { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; font-weight: 600; }
+  p { margin: 0 0 18px; }
+  .lede { font-family: var(--serif); font-size: clamp(20px, 2.4vw, 25px); line-height: 1.45; color: #34322e; margin-top: 28px; }
+  header.hero { padding: 96px 0 56px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border-top: 1px solid var(--ink); margin-top: 64px; }
+  .kpi { padding: 20px 20px 0 0; }
+  .kpi + .kpi { padding-left: 20px; border-left: 1px solid var(--rule); }
+  .kpi .n { font-family: var(--serif); font-weight: 300; font-size: clamp(34px, 4.5vw, 54px); line-height: 1; letter-spacing: -.02em; }
+  .kpi .l { font-size: 14px; color: var(--muted); margin-top: 10px; line-height: 1.4; }
+  section { padding: 88px 0; }
+  section + section { border-top: 1px solid var(--rule); }
+  .num { font-family: var(--serif); font-style: italic; color: var(--faint); font-size: 22px; display: block; margin-bottom: 6px; }
+  .dark { background: var(--dark); color: #f2efe9; padding: 72px 0 40px; }
+  .dark .eyebrow { color: #9a968e; }
+  iframe { width: 100%; border: 0; display: block; height: 1100px; background: var(--dark); }
+  .chart { margin: 36px 0 12px; }
+  .bars { display: grid; gap: 6px; }
+  .br { display: grid; grid-template-columns: 190px 1fr; gap: 14px; align-items: center; font-size: 14px; cursor: default; }
+  .br .lab { color: var(--muted); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .br.hi .lab { color: var(--ink); font-weight: 600; }
+  .track { position: relative; height: 22px; }
+  .fill { position: absolute; left: 0; top: 3px; bottom: 3px; background: var(--bar); border-radius: 0 4px 4px 0; }
+  .val { position: absolute; top: 50%; transform: translateY(-50%); font-size: 13px; font-variant-numeric: tabular-nums; color: var(--muted); padding-left: 8px; white-space: nowrap; }
+  .br.hi .val { color: var(--ink); font-weight: 600; }
+  .avg { position: absolute; top: -4px; bottom: -4px; border-left: 1.5px dashed var(--ink); opacity: .55; pointer-events: none; }
+  .avg-lab { font-size: 12px; color: var(--muted); margin: 8px 0 0 204px; }
+  .note { font-size: 13px; color: var(--muted); margin-top: 14px; }
+  .stack { display: grid; grid-template-columns: 190px 1fr; gap: 14px; align-items: center; font-size: 14px; margin-bottom: 10px; }
+  .stack .lab { text-align: right; color: var(--muted); }
+  .stack .lab b { color: var(--ink); }
+  .segs { display: flex; gap: 2px; height: 34px; }
+  .segs span { display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; border-radius: 3px; overflow: hidden; color: #fff; min-width: 0; }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 36px; }
+  .step { border-top: 1px solid var(--ink); padding-top: 16px; font-size: 15px; line-height: 1.55; color: #34322e; }
+  .step b { display: block; font-family: var(--serif); font-weight: 600; font-size: 19px; margin-bottom: 6px; color: var(--ink); }
+  .step code { font-size: 13px; background: #ebe6de; padding: 1px 5px; border-radius: 4px; }
+  .callout { font-family: var(--serif); font-size: 22px; line-height: 1.4; border-left: 3px solid var(--ink); padding: 4px 0 4px 22px; margin: 32px 0; }
+  ul.lim { padding-left: 20px; color: #34322e; } ul.lim li { margin-bottom: 10px; }
+  .tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--paper); font-size: 13px; line-height: 1.4;
+         padding: 8px 11px; border-radius: 7px; opacity: 0; transition: opacity .1s; z-index: 10; transform: translate(-50%, calc(-100% - 12px)); }
+  footer { background: var(--ink); color: #cfcac2; padding: 64px 0; font-size: 15px; }
+  footer a { color: #f6f3ee; }
+  footer .sig { font-family: var(--serif); font-size: 28px; color: #f6f3ee; margin: 0 0 8px; }
+  svg text { font-family: var(--sans); }
+  @media (max-width: 760px) {
+    .kpis, .steps { grid-template-columns: 1fr 1fr; } .kpi:nth-child(3) { border-left: 0; padding-left: 0; }
+    .br, .stack { grid-template-columns: 110px 1fr; } .avg-lab { margin-left: 124px; }
+    iframe { height: 1700px; }
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wide">
+    <p class="eyebrow">Data story · Brand Color Intelligence</p>
+    <h1>De quelle couleur<br>est <em>votre secteur</em> ?</h1>
+    <div class="col" style="margin-left:0;padding:0;max-width:700px">
+      <p class="lede" id="lede"></p>
+    </div>
+    <div class="kpis" id="kpis"></div>
+  </div>
+</header>
+
+<div class="dark">
+  <div class="wide">
+    <p class="eyebrow">La roue chromatique des marques · interactive</p>
+    <h2 style="color:#f2efe9">Chaque point est une marque, <em>dans sa vraie couleur</em>.</h2>
+    <p style="color:#9a968e;max-width:640px">L'angle donne la teinte du logo, la distance au centre l'année de création, la taille la notoriété. Survolez un point, filtrez par secteur.</p>
+  </div>
+  <iframe id="wheel" src="wheel.html?embed" title="Roue chromatique interactive des marques"></iframe>
+</div>
+
+<section>
+  <div class="col">
+    <span class="num">01</span>
+    <h2>Le luxe s'habille <em>de noir</em>.</h2>
+    <p id="t1"></p>
+    <div class="chart" id="c1" role="img" aria-label="Part des marques noires par secteur"></div>
+    <p class="note">Ligne pointillée : moyenne toutes marques confondues. Survolez une barre pour le nombre de marques.</p>
+  </div>
+</section>
+
+<section>
+  <div class="col">
+    <span class="num">02</span>
+    <h2>La tech n'est pas plus bleue que les autres. <em>La finance, si.</em></h2>
+    <p id="t2"></p>
+    <div class="chart" id="c2" role="img" aria-label="Part des marques bleues par secteur"></div>
+    <div class="callout" id="call2"></div>
+  </div>
+</section>
+
+<section>
+  <div class="col">
+    <span class="num">03</span>
+    <h2>L'alimentaire voit <em>rouge</em>.</h2>
+    <p id="t3"></p>
+    <div class="chart" id="c3" role="img" aria-label="Palette des marques alimentaires comparée à l'ensemble"></div>
+  </div>
+</section>
+
+<section>
+  <div class="col">
+    <span class="num">04</span>
+    <h2>Les marques récentes ne sont <em>pas plus colorées</em>.</h2>
+    <p id="t4"></p>
+    <div class="chart" id="c4" role="img" aria-label="Saturation moyenne des couleurs de marque par période de création"></div>
+    <p class="note" id="n4"></p>
+  </div>
+</section>
+
+<section>
+  <div class="wide">
+    <span class="num">Méthode</span>
+    <h2>Comment j'ai mesuré <em>la couleur</em>.</h2>
+    <div class="steps">
+      <div class="step"><b>1. Collecter</b>Les entreprises citées dans au moins 15 Wikipédia, avec logo, secteur, date et pays, via l'API SPARQL de Wikidata. Logos téléchargés depuis Wikimedia Commons.</div>
+      <div class="step"><b>2. Extraire</b>Pour chaque logo : retrait du fond, puis k-means sur les pixels (5 couleurs). La <i>couleur de marque</i> est la teinte chromatique dominante (≥ 10 % du logo), sinon noir, gris ou blanc.</div>
+      <div class="step"><b>3. Classer</b>Teintes rangées en 11 familles sur le cercle HSL ; centaines de secteurs Wikidata regroupés en 11 macro-secteurs. Tables construites en SQL (DuckDB).</div>
+      <div class="step"><b>4. Tester</b><span id="stat"></span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="col">
+    <span class="num">Limites</span>
+    <h2>Ce que ces chiffres <em>ne disent pas</em>.</h2>
+    <ul class="lim">
+      <li><b>Une couleur par logo.</b> Google ou Microsoft sont multicolores : l'analyse ne retient que leur teinte dominante.</li>
+      <li><b>Un biais occidental.</b> Wikidata documente mieux les entreprises européennes et américaines.</li>
+      <li><b>Un logo, pas une identité.</b> Une marque vit aussi par sa typographie, ses packagings, ses campagnes.</li>
+      <li><b>Corrélation, pas causalité.</b> Le noir du luxe est une convention partagée, pas une loi.</li>
+    </ul>
+    <p>Le code complet (collecte, extraction, SQL, tests) est disponible sur GitHub, reproductible en quatre commandes.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="col">
+    <p class="sig">Ambre Banny</p>
+    <p>Designer graphique &amp; data analyst. Ce projet croise les deux : la rigueur de l'analyse, l'œil du design.</p>
+    <p><a href="https://ambrebanny.com">ambrebanny.com</a> · <a href="https://github.com/AmbreBanny/brand-color-intelligence">Code sur GitHub</a></p>
+    <p style="color:#8a857c;font-size:13px;margin-top:28px">Données : Wikidata (CC0), Wikimedia Commons. Les logos sont des marques déposées de leurs propriétaires.</p>
+  </div>
+</footer>
+
+<div class="tip" id="tip"></div>
+
+<script>
+const D = {"countries":68,"oldest":1472,"total":1340,"overall":{"blue":31.6,"black":23.1,"red":19.9,"green":5.9,"orange":4.6,"gray":3.4,"cyan":3.3,"yellow":2.8,"pink":2.6,"white":1.5,"purple":1.3},"sectors":{"Alimentation & Boissons":{"n":64,"red":34.4,"blue":17.2,"green":12.5,"orange":9.4,"black":7.8,"pink":6.3,"yellow":6.3,"cyan":3.1,"purple":1.6,"gray":1.6},"Automobile":{"n":139,"black":31.7,"blue":31.7,"red":20.1,"gray":7.9,"white":2.2,"yellow":1.4,"green":1.4,"orange":1.4,"cyan":1.4,"pink":0.7},"Distribution":{"n":39,"red":25.6,"black":25.6,"blue":17.9,"yellow":10.3,"orange":5.1,"green":5.1,"gray":2.6,"pink":2.6,"white":2.6,"cyan":2.6},"Finance":{"n":84,"blue":44.0,"red":16.7,"black":8.3,"green":7.1,"white":6.0,"cyan":6.0,"orange":4.8,"yellow":3.6,"pink":2.4,"purple":1.2},"Mode & Luxe":{"n":63,"black":57.1,"red":22.2,"blue":11.1,"gray":4.8,"yellow":1.6,"green":1.6,"pink":1.6},"Médias & Divertissement":{"n":93,"black":41.9,"blue":29.0,"red":9.7,"orange":6.5,"green":4.3,"yellow":3.2,"white":2.2,"cyan":2.2,"purple":1.1},"Santé":{"n":19,"blue":36.8,"red":15.8,"black":10.5,"gray":10.5,"orange":10.5,"pink":5.3,"green":5.3,"cyan":5.3},"Services":{"n":16,"blue":37.5,"red":18.8,"green":12.5,"cyan":6.3,"gray":6.3,"black":6.3,"yellow":6.3,"orange":6.3},"Tech & Télécoms":{"n":312,"blue":31.1,"black":22.4,"red":22.1,"green":6.7,"orange":4.5,"cyan":3.5,"pink":3.5,"purple":2.2,"gray":1.9,"yellow":1.3,"white":0.6},"Transport & Logistique":{"n":86,"blue":39.5,"red":24.4,"black":15.1,"cyan":4.7,"green":4.7,"gray":3.5,"orange":3.5,"purple":2.3,"pink":1.2,"white":1.2},"Énergie & Industrie":{"n":121,"blue":36.4,"red":20.7,"black":18.2,"green":7.4,"orange":4.1,"yellow":3.3,"white":3.3,"pink":2.5,"cyan":1.7,"gray":1.7,"purple":0.8}},"era":[{"era":"avant 1900","n":232,"avg_saturation":0.649,"avg_colors":1.05,"pct_blue":33.2,"pct_monochrome":22.0},{"era":"1900-1919","n":105,"avg_saturation":0.605,"avg_colors":0.85,"pct_blue":31.4,"pct_monochrome":30.5},{"era":"1920-1939","n":133,"avg_saturation":0.561,"avg_colors":0.89,"pct_blue":29.3,"pct_monochrome":34.6},{"era":"1940-1959","n":158,"avg_saturation":0.624,"avg_colors":0.98,"pct_blue":31.6,"pct_monochrome":25.9},{"era":"1960-1979","n":161,"avg_saturation":0.588,"avg_colors":0.98,"pct_blue":36.6,"pct_monochrome":29.2},{"era":"1980-1999","n":328,"avg_saturation":0.605,"avg_colors":0.98,"pct_blue":29.3,"pct_monochrome":30.2},{"era":"2000-2019","n":200,"avg_saturation":0.661,"avg_colors":1.03,"pct_blue":30.0,"pct_monochrome":25.5},{"era":"2020-2039","n":13,"avg_saturation":0.52,"avg_colors":0.85,"pct_blue":38.5,"pct_monochrome":38.5}],"chi2":{"chi2":210.0,"p":1.3730086653123827e-11,"v":0.151,"n":1023},"rho":{"rho":0.032,"p":0.2500692807508883,"n":1330}};
+const COL = { red: "#d93026", orange: "#ec7d1c", yellow: "#efc21a", green: "#2b9451", cyan: "#1aa6bb", blue: "#2457c5",
+              purple: "#7346bb", pink: "#d03f86", black: "#16151a", gray: "#8f8b84", white: "#ffffff" };
+const NAME = { red: "rouge", orange: "orange", yellow: "jaune", green: "vert", cyan: "cyan", blue: "bleu",
+               purple: "violet", pink: "rose", black: "noir", gray: "gris", white: "blanc" };
+const f0 = x => Math.round(x).toLocaleString("fr-FR");
+const f1 = x => x.toLocaleString("fr-FR", { maximumFractionDigits: 1 });
+const f2 = x => x.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const S = D.sectors, O = D.overall;
+const pctOf = (s, k) => S[s][k] || 0;
+const $ = id => document.getElementById(id);
+
+// ---- tooltip partagé ----
+const tip = $("tip");
+const showTip = (e, html) => { tip.innerHTML = html; tip.style.left = e.clientX + "px"; tip.style.top = e.clientY + "px"; tip.style.opacity = 1; };
+const hideTip = () => tip.style.opacity = 0;
+
+// ---- intro ----
+const oneIn = Math.round(1 / D.chi2.p);
+const oneInTxt = oneIn > 1e9 ? `${f0(oneIn / 1e9)} milliards` : oneIn > 1e6 ? `${f0(oneIn / 1e6)} millions` : f0(oneIn);
+$("lede").textContent = `J'ai analysé les logos de ${f0(D.total)} marques parmi les plus connues au monde pour vérifier ce que les designers répètent depuis toujours : la tech est bleue, le luxe est noir, la nourriture est rouge. Certains clichés tiennent. D'autres, non.`;
+const kpis = [
+  [f0(D.total), `marques analysées, de ${D.countries} pays, fondées depuis ${D.oldest}`],
+  [`${f0(O.blue)} %`, "sont bleues : la couleur n° 1 des marques"],
+  [`${f0(pctOf("Mode & Luxe", "black"))} %`, "des marques de luxe ont un logo noir"],
+  [`1 / ${oneInTxt}`, "probabilité que le lien secteur-couleur soit dû au hasard"],
+];
+$("kpis").innerHTML = kpis.map(([n, l]) => `<div class="kpi"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+
+// ---- barres horizontales ----
+function bars(el, fam, highlights) {
+  const rows = Object.keys(S).map(s => ({ s, v: pctOf(s, fam), n: S[s].n })).sort((a, b) => b.v - a.v);
+  const max = Math.max(...rows.map(r => r.v), O[fam]) * 1.15, avg = O[fam];
+  el.innerHTML = `<div class="bars">${rows.map(r => {
+    const hi = highlights.includes(r.s);
+    return `<div class="br ${hi ? "hi" : ""}" data-s="${r.s}" data-v="${r.v}" data-n="${r.n}">
+      <span class="lab">${r.s}</span>
+      <div class="track"><div class="fill" style="width:${100 * r.v / max}%;${hi ? `background:${COL[fam]}` : ""}"></div>
+        <span class="val" style="left:${100 * r.v / max}%">${f0(r.v)} %</span>
+        <div class="avg" style="left:${100 * avg / max}%"></div></div></div>`;
+  }).join("")}</div><div class="avg-lab">Moyenne toutes marques : ${f1(avg)} %</div>`;
+  el.querySelectorAll(".br").forEach(b => {
+    b.addEventListener("pointermove", e => showTip(e, `<b>${b.dataset.s}</b><br>${f1(+b.dataset.v)} % ${NAME[fam]}s · ${b.dataset.n} marques`));
+    b.addEventListener("pointerleave", hideTip);
+  });
+}
+
+// 01 — noir
+const lux = pctOf("Mode & Luxe", "black"), media = pctOf("Médias & Divertissement", "black");
+$("t1").innerHTML = `Plus d'une marque de luxe sur deux a un logo noir : <b>${f0(lux)} %</b>, contre ${f0(O.black)} % en moyenne. C'est l'écart le plus fort de toute l'étude. Le noir dit l'élégance, l'intemporel, la retenue ; il laisse la place au produit. Les médias suivent (${f0(media)} %), à l'inverse de la finance et de l'alimentaire, qui l'évitent.`;
+bars($("c1"), "black", ["Mode & Luxe", "Médias & Divertissement"]);
+
+// 02 — bleu
+const fin = pctOf("Finance", "blue"), tech = pctOf("Tech & Télécoms", "blue");
+$("t2").innerHTML = `Le cliché veut que la tech soit bleue. Les données disent autre chose : <b>${f0(tech)} %</b> des marques tech sont bleues, exactement la moyenne (${f0(O.blue)} %). Le vrai territoire du bleu, c'est la <b>finance : ${f0(fin)} %</b>. Banques et assureurs y cherchent la confiance et la stabilité. À l'opposé, le luxe le fuit (${f0(pctOf("Mode & Luxe", "blue"))} %).`;
+bars($("c2"), "blue", ["Finance", "Tech & Télécoms"]);
+$("call2").textContent = "Le bleu n'est pas la couleur de la tech : c'est la couleur de tout le monde. La finance est le seul secteur qui en a fait une signature.";
+
+// 03 — alimentaire
+const food = "Alimentation & Boissons", order = ["red", "green", "orange", "yellow", "pink", "blue", "black", "gray", "cyan", "purple", "white"];
+$("t3").innerHTML = `Rouge, vert, orange, jaune : l'alimentaire concentre les couleurs chaudes et « naturelles ». Le rouge y atteint <b>${f0(pctOf(food, "red"))} %</b> (contre ${f0(O.red)} %), il évoque l'appétit et l'énergie ; le vert monte à ${f0(pctOf(food, "green"))} %, pour la fraîcheur. Le bleu, lui, chute à ${f0(pctOf(food, "blue"))} % : une couleur rare dans la nature comestible.`;
+const stackRow = (label, src) => {
+  const segs = order.filter(k => (src[k] || 0) > 0).map(k => {
+    const v = src[k], txt = v >= 7 ? `${f0(v)} %` : "";
+    const fg = ["yellow", "white"].includes(k) ? "#16151a" : "#fff";
+    return `<span data-k="${k}" data-v="${v}" style="flex:${v};background:${COL[k]};color:${fg};${k === "white" ? "box-shadow:inset 0 0 0 1px #d6d0c6" : ""}">${txt}</span>`;
+  }).join("");
+  return `<div class="stack"><span class="lab">${label}</span><div class="segs">${segs}</div></div>`;
+};
+$("c3").innerHTML = stackRow(`<b>${food}</b>`, S[food]) + stackRow("Toutes les marques", O);
+$("c3").querySelectorAll(".segs span").forEach(s => {
+  s.addEventListener("pointermove", e => showTip(e, `${NAME[s.dataset.k][0].toUpperCase() + NAME[s.dataset.k].slice(1)} · ${f1(+s.dataset.v)} %`));
+  s.addEventListener("pointerleave", hideTip);
+});
+
+// 04 — saturation par époque (courbe)
+(function line() {
+  const rows = D.era, W = 680, H = 300, L = 44, R = 16, T = 20, B = 54;
+  const x = i => L + i * (W - L - R) / (rows.length - 1), y = v => T + (1 - v) * (H - T - B);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="overflow:visible">`;
+  for (const v of [0, .25, .5, .75, 1]) {
+    s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#e1dcd3"/>`;
+    s += `<text x="${L - 10}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#a39e94">${v * 100} %</text>`;
+  }
+  const solid = rows.filter(r => r.n >= 30);
+  s += `<path d="${solid.map((r, i) => `${i ? "L" : "M"}${x(rows.indexOf(r))},${y(r.avg_saturation)}`).join("")}" fill="none" stroke="#16151a" stroke-width="2"/>`;
+  rows.forEach((r, i) => {
+    const weak = r.n < 30;
+    s += `<circle cx="${x(i)}" cy="${y(r.avg_saturation)}" r="5" fill="${weak ? "#f6f3ee" : "#16151a"}" stroke="#16151a" stroke-width="2" stroke-dasharray="${weak ? "2 2" : "0"}"
+      data-e="${r.era}" data-v="${r.avg_saturation}" data-n="${r.n}" style="cursor:default"/>`;
+    s += `<text x="${x(i)}" y="${H - B + 22}" text-anchor="middle" font-size="11" fill="#6b675f">${r.era.replace("avant ", "< ").replace(/-\d+/, "")}</text>`;
+    s += `<text x="${x(i)}" y="${H - B + 38}" text-anchor="middle" font-size="10" fill="#a39e94">n=${r.n}</text>`;
+  });
+  $("c4").innerHTML = s + "</svg>";
+  $("c4").querySelectorAll("circle").forEach(c => {
+    c.addEventListener("pointermove", e => showTip(e, `<b>${c.dataset.e}</b><br>Saturation moyenne ${f0(c.dataset.v * 100)} % · ${c.dataset.n} marques`));
+    c.addEventListener("pointerleave", hideTip);
+  });
+  const sat = solid.map(r => r.avg_saturation);
+  $("t4").innerHTML = `On imagine volontiers que les marques nées à l'ère du numérique sont plus vives, plus « pop ». Mesurée sur ${f0(D.rho.n)} marques, la saturation moyenne de leur couleur reste plate d'une époque à l'autre, entre ${f0(Math.min(...sat) * 100)} et ${f0(Math.max(...sat) * 100)} %. Le test de corrélation est sans appel : <b>aucune tendance</b> (ρ = ${f2(D.rho.rho)}, p = ${f2(D.rho.p)}).`;
+  $("n4").textContent = "Points évidés : périodes de moins de 30 marques, exclues de la courbe. Saturation HSL de la couleur de marque ; les marques noir, gris ou blanc comptent pour une saturation proche de 0.";
+})();
+
+// méthode — stats
+$("stat").innerHTML = `Test du χ² d'indépendance secteur × couleur sur ${f0(D.chi2.n)} marques : p = ${D.chi2.p.toExponential(1).replace(".", ",")}, V de Cramér = ${f2(D.chi2.v)}. Résidus standardisés pour repérer les couleurs sur-représentées (|r| &gt; 2).`;
+
+// iframe : hauteur ajustée au contenu de la roue
+addEventListener("message", e => { if (e.data && e.data.wheelHeight) $("wheel").style.height = e.data.wheelHeight + "px"; });
+</script>
+</body>
+</html>

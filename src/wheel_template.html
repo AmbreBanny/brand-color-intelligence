@@ -64,6 +64,8 @@
   th:first-child, td:first-child { text-align: left; }
   footer { margin-top: 40px; color: var(--faint); font-size: 12px; line-height: 1.6; }
   footer a { color: var(--muted); }
+  body.embed header, body.embed footer, body.embed details { display: none; }
+  body.embed .wrap { padding-top: 8px; padding-bottom: 24px; }
   @media (max-width: 900px) { .stage { grid-template-columns: 1fr; } aside { position: static; } header { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -418,6 +420,13 @@ document.getElementById("export").onclick = () => {
 };
 
 select(null);
+
+// Intégration dans la data story (?embed) : on masque l'en-tête et on donne sa hauteur au parent.
+if (new URLSearchParams(location.search).has("embed")) {
+  document.body.classList.add("embed");
+  const post = () => parent.postMessage({ wheelHeight: document.documentElement.scrollHeight }, "*");
+  addEventListener("load", post); addEventListener("resize", post); setTimeout(post, 300);
+}
 </script>
 </body>
 </html>
