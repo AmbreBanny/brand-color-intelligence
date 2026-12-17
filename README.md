@@ -1,1 +1,51 @@
-# brand-color-intelligence
+# Brand Color Intelligence
+
+> **La couleur d'une marque dépend-elle de son secteur, de son époque, de son pays ?**
+> Une analyse data de plus de 1 000 identités visuelles d'entreprises, menée par une designer graphique devenue data analyst.
+
+## Questions
+1. **Secteur** : la tech est-elle vraiment bleue ? L'alimentaire, rouge ? *(chi², V de Cramér, résidus standardisés)*
+2. **Époque** : les marques récentes sont-elles plus saturées, plus colorées, plus minimalistes ? *(Spearman, analyse par période de 20 ans)*
+3. **Panorama** : quelles familles de couleurs dominent le paysage des marques ?
+
+## Pipeline
+
+```
+Wikidata (SPARQL) ──► collect.py ──► data/raw/companies.csv
+Wikimedia Commons ──►            └─► data/logos/*.png
+                                         │
+                      colors.py  ◄───────┘  k-means sur les pixels, fond retiré
+                          │
+                          ▼
+              data/processed/logo_colors.csv
+                          │
+                      analyze.py  ── DuckDB (sql/*.sql) + scipy
+                          │
+                          ▼
+                     outputs/*.csv  ──► dashboard + data story
+```
+
+| Étape | Fichier | Ce qu'elle fait |
+|---|---|---|
+| Collecte | `src/collect.py` | Entreprises notables (≥ 25 articles Wikipédia) avec logo, secteur, date de création et pays ; téléchargement des logos en PNG |
+| Couleurs | `src/colors.py` | Retire la transparence et le fond uniforme, extrait 5 couleurs (k-means), puis désigne la **couleur de marque** : la teinte chromatique dominante (≥ 10 %), ou à défaut le noir/gris/blanc |
+| Secteurs | `src/sectors.py` | Regroupe les centaines de secteurs Wikidata en 11 macro-secteurs |
+| Analyse | `src/analyze.py`, `sql/` | Tables SQL (DuckDB) et tests statistiques |
+
+## Lancer le projet
+
+```bash
+pip install -r requirements.txt
+python -m src.collect      # environ 10 min, logos inclus
+python -m src.colors
+python -m src.analyze
+python -m pytest           # tests
+```
+
+## Choix méthodologiques
+- **Notoriété** : le nombre de sitelinks Wikidata (articles Wikipédia liés) sert de filtre, pour garder les marques que le public connaît.
+- **Familles de teintes** : bornes HSL choisies à l'œil de designer (rouge < 15°, orange < 40°, jaune < 65°, vert < 165°, cyan < 195°, bleu < 255°, violet < 290°, rose < 345°).
+- **Limites** : Wikidata est biaisé vers les entreprises occidentales et le logo enregistré n'est pas toujours le plus récent. Un logo peut aussi être « bleu » par sa couleur dominante tout en étant perçu autrement.
+
+## Sources
+Données : [Wikidata](https://www.wikidata.org) (CC0). Logos : [Wikimedia Commons](https://commons.wikimedia.org). Les logos sont des marques déposées de leurs propriétaires : ils servent ici uniquement à l'analyse et ne sont pas redistribués dans le repo.
