@@ -1,0 +1,116 @@
+sector,brand_family,n,pct
+Alimentation & Boissons,red,22,34.4
+Alimentation & Boissons,blue,11,17.2
+Alimentation & Boissons,green,8,12.5
+Alimentation & Boissons,orange,6,9.4
+Alimentation & Boissons,black,5,7.8
+Alimentation & Boissons,pink,4,6.3
+Alimentation & Boissons,yellow,4,6.3
+Alimentation & Boissons,cyan,2,3.1
+Alimentation & Boissons,purple,1,1.6
+Alimentation & Boissons,gray,1,1.6
+Automobile,black,44,31.7
+Automobile,blue,44,31.7
+Automobile,red,28,20.1
+Automobile,gray,11,7.9
+Automobile,white,3,2.2
+Automobile,yellow,2,1.4
+Automobile,green,2,1.4
+Automobile,orange,2,1.4
+Automobile,cyan,2,1.4
+Automobile,pink,1,0.7
+Autre,blue,102,33.6
+Autre,black,61,20.1
+Autre,red,49,16.1
+Autre,green,19,6.3
+Autre,gray,16,5.3
+Autre,orange,16,5.3
+Autre,cyan,13,4.3
+Autre,yellow,12,3.9
+Autre,pink,10,3.3
+Autre,purple,4,1.3
+Autre,white,2,0.7
+Distribution,red,10,25.6
+Distribution,black,10,25.6
+Distribution,blue,7,17.9
+Distribution,yellow,4,10.3
+Distribution,orange,2,5.1
+Distribution,green,2,5.1
+Distribution,gray,1,2.6
+Distribution,pink,1,2.6
+Distribution,white,1,2.6
+Distribution,cyan,1,2.6
+Finance,blue,37,44.0
+Finance,red,14,16.7
+Finance,black,7,8.3
+Finance,green,6,7.1
+Finance,white,5,6.0
+Finance,cyan,5,6.0
+Finance,orange,4,4.8
+Finance,yellow,3,3.6
+Finance,pink,2,2.4
+Finance,purple,1,1.2
+Mode & Luxe,black,36,57.1
+Mode & Luxe,red,14,22.2
+Mode & Luxe,blue,7,11.1
+Mode & Luxe,gray,3,4.8
+Mode & Luxe,yellow,1,1.6
+Mode & Luxe,green,1,1.6
+Mode & Luxe,pink,1,1.6
+Médias & Divertissement,black,39,41.9
+Médias & Divertissement,blue,27,29.0
+Médias & Divertissement,red,9,9.7
+Médias & Divertissement,orange,6,6.5
+Médias & Divertissement,green,4,4.3
+Médias & Divertissement,yellow,3,3.2
+Médias & Divertissement,white,2,2.2
+Médias & Divertissement,cyan,2,2.2
+Médias & Divertissement,purple,1,1.1
+Santé,blue,7,36.8
+Santé,red,3,15.8
+Santé,black,2,10.5
+Santé,gray,2,10.5
+Santé,orange,2,10.5
+Santé,pink,1,5.3
+Santé,green,1,5.3
+Santé,cyan,1,5.3
+Services,blue,6,37.5
+Services,red,3,18.8
+Services,green,2,12.5
+Services,cyan,1,6.3
+Services,gray,1,6.3
+Services,black,1,6.3
+Services,yellow,1,6.3
+Services,orange,1,6.3
+Tech & Télécoms,blue,97,31.1
+Tech & Télécoms,black,70,22.4
+Tech & Télécoms,red,69,22.1
+Tech & Télécoms,green,21,6.7
+Tech & Télécoms,orange,14,4.5
+Tech & Télécoms,cyan,11,3.5
+Tech & Télécoms,pink,11,3.5
+Tech & Télécoms,purple,7,2.2
+Tech & Télécoms,gray,6,1.9
+Tech & Télécoms,yellow,4,1.3
+Tech & Télécoms,white,2,0.6
+Transport & Logistique,blue,34,39.5
+Transport & Logistique,red,21,24.4
+Transport & Logistique,black,13,15.1
+Transport & Logistique,cyan,4,4.7
+Transport & Logistique,green,4,4.7
+Transport & Logistique,gray,3,3.5
+Transport & Logistique,orange,3,3.5
+Transport & Logistique,purple,2,2.3
+Transport & Logistique,pink,1,1.2
+Transport & Logistique,white,1,1.2
+Énergie & Industrie,blue,44,36.4
+Énergie & Industrie,red,25,20.7
+Énergie & Industrie,black,22,18.2
+Énergie & Industrie,green,9,7.4
+Énergie & Industrie,orange,5,4.1
+Énergie & Industrie,yellow,4,3.3
+Énergie & Industrie,white,4,3.3
+Énergie & Industrie,pink,3,2.5
+Énergie & Industrie,cyan,2,1.7
+Énergie & Industrie,gray,2,1.7
+Énergie & Industrie,purple,1,0.8
