@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La roue chromatique des marques — Brand Color Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f11; --panel: #17171a; --ink: #f2efe9; --muted: #9a968e; --faint: #5d5a55;
+    --rule: rgba(242, 239, 233, .09); --accent: #f2efe9;
+    --serif: "Fraunces", Georgia, serif; --sans: "Inter", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); }
+  body { -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 48px 32px 64px; }
+  header { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end; margin-bottom: 28px; }
+  .eyebrow { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin: 0 0 14px; }
+  h1 { font-family: var(--serif); font-weight: 300; font-size: clamp(40px, 6vw, 76px); line-height: .98; margin: 0; letter-spacing: -.02em; }
+  h1 em { font-style: italic; font-weight: 300; }
+  .lede { color: var(--muted); max-width: 620px; font-size: 16px; line-height: 1.55; margin: 18px 0 0; }
+  .btn { font: 500 13px var(--sans); color: var(--ink); background: transparent; border: 1px solid var(--rule);
+         border-radius: 999px; padding: 10px 16px; cursor: pointer; }
+  .btn:hover { border-color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; }
+  .chip { font: 500 13px var(--sans); color: var(--muted); background: var(--panel); border: 1px solid transparent;
+          border-radius: 999px; padding: 8px 14px; cursor: pointer; }
+  .chip:hover { color: var(--ink); }
+  .chip[aria-pressed="true"] { color: var(--bg); background: var(--ink); }
+  .chip:focus-visible, .btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .chip small { opacity: .6; margin-left: 4px; font-weight: 400; }
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 40px; align-items: start; }
+  .wheel { position: relative; aspect-ratio: 1; width: 100%; }
+  .wheel svg { width: 100%; height: 100%; display: block; }
+  aside { position: sticky; top: 24px; }
+  .big { font-family: var(--serif); font-weight: 300; font-size: 64px; line-height: 1; letter-spacing: -.02em; }
+  .label { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+  .block { padding: 22px 0; border-top: 1px solid var(--rule); }
+  .block:first-child { border-top: 0; padding-top: 0; }
+  .insight { font-family: var(--serif); font-size: 22px; line-height: 1.3; margin: 0; }
+  .insight b { font-weight: 600; }
+  .bar { display: flex; height: 14px; gap: 2px; margin: 10px 0 14px; }
+  .bar span { display: block; height: 100%; border-radius: 2px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); }
+  .rows { display: grid; gap: 7px; font-size: 13px; }
+  .row { display: grid; grid-template-columns: 12px 1fr auto auto; gap: 10px; align-items: center; }
+  .sw { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+  .row .v { font-variant-numeric: tabular-nums; }
+  .row .d { font-variant-numeric: tabular-nums; color: var(--muted); min-width: 54px; text-align: right; font-size: 12px; }
+  .tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); border-radius: 8px;
+         padding: 10px 12px; font-size: 13px; line-height: 1.4; min-width: 170px; transform: translate(-50%, calc(-100% - 14px));
+         opacity: 0; transition: opacity .12s; box-shadow: 0 8px 30px rgba(0,0,0,.4); }
+  .tip b { display: block; font-size: 14px; }
+  .tip .m { color: #57544f; }
+  .tip i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: -1px; margin-right: 6px;
+           box-shadow: inset 0 0 0 1px rgba(0,0,0,.2); }
+  .legend { display: flex; flex-wrap: wrap; gap: 22px; color: var(--muted); font-size: 12px; margin-top: 18px; }
+  details { margin-top: 48px; border-top: 1px solid var(--rule); padding-top: 20px; color: var(--muted); font-size: 13px; }
+  summary { cursor: pointer; color: var(--ink); }
+  table { border-collapse: collapse; margin-top: 16px; font-variant-numeric: tabular-nums; width: 100%; }
+  th, td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--rule); }
+  th:first-child, td:first-child { text-align: left; }
+  footer { margin-top: 40px; color: var(--faint); font-size: 12px; line-height: 1.6; }
+  footer a { color: var(--muted); }
+  @media (max-width: 900px) { .stage { grid-template-columns: 1fr; } aside { position: static; } header { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <p class="eyebrow">Brand Color Intelligence · une analyse data</p>
+      <h1>La roue chromatique<br><em>des marques</em></h1>
+      <p class="lede" id="lede"></p>
+    </div>
+    <button class="btn" id="export" type="button">Télécharger l'affiche (SVG)</button>
+  </header>
+
+  <div class="chips" id="chips" role="group" aria-label="Filtrer par secteur"></div>
+
+  <div class="stage">
+    <div class="wheel" id="wheel">
+      <svg id="svg" viewBox="0 0 1000 1000" role="img" aria-labelledby="svgTitle">
+        <title id="svgTitle">Roue chromatique : chaque point est une marque, placé selon sa teinte (angle) et son année de création (distance au centre).</title>
+        <g id="wheelG"></g>
+      </svg>
+      <div class="tip" id="tip" role="status"></div>
+    </div>
+    <aside>
+      <div class="block">
+        <p class="label" id="selLabel">Toutes les marques</p>
+        <div class="big" id="count"></div>
+      </div>
+      <div class="block">
+        <p class="label">Ce qui ressort</p>
+        <p class="insight" id="insight"></p>
+      </div>
+      <div class="block">
+        <p class="label">Couleurs de marque</p>
+        <div class="bar" id="bar" aria-hidden="true"></div>
+        <div class="rows" id="rows"></div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="legend">
+    <span>Angle — teinte de la couleur principale du logo</span>
+    <span>Distance au centre — année de création</span>
+    <span>Taille — notoriété (articles Wikipédia)</span>
+    <span>Noyau — marques noir, gris ou blanc</span>
+  </div>
+
+  <details>
+    <summary>Voir les données (secteur × couleur)</summary>
+    <div id="table"></div>
+  </details>
+
+  <footer>
+    Données : Wikidata (CC0) et logos Wikimedia Commons. Couleur de marque = teinte chromatique dominante du logo (≥ 10 % des pixels), extraite par k-means.
+    Les logos sont des marques déposées de leurs propriétaires.
+  </footer>
+</div>
+
+<script>
+const DATA = __DATA__;
+
+const FAMILIES = [
+  ["red", "Rouge", "#e0352b"], ["orange", "Orange", "#f08a24"], ["yellow", "Jaune", "#f5cc1f"],
+  ["green", "Vert", "#2e9e55"], ["cyan", "Cyan", "#1fb3c9"], ["blue", "Bleu", "#2a5fd0"],
+  ["purple", "Violet", "#7a4cc2"], ["pink", "Rose", "#d9468f"],
+  ["black", "Noir", "#111111"], ["gray", "Gris", "#8f8f8f"], ["white", "Blanc", "#f4f4f4"],
+];
+const FAM = Object.fromEntries(FAMILIES.map(([k, l, c]) => [k, { l, c }]));
+const ACHRO = new Set(["black", "gray", "white"]);
+const NS = "http://www.w3.org/2000/svg";
+const CX = 500, CY = 500, R0 = 132, R1 = 396, RING = 418;
+const Y0 = 1800, Y1 = 2025, YEAR_AXIS = 296;
+const BG = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+
+const el = (tag, attrs = {}, parent) => {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (parent) parent.appendChild(n);
+  return n;
+};
+const pct = (a, b) => (b ? (100 * a / b) : 0);
+const fmt = (x) => x.toLocaleString("fr-FR", { maximumFractionDigits: 0 });
+
+// ---------- géométrie ----------
+const kMin = Math.min(...DATA.map(d => d.k)), kMax = Math.max(...DATA.map(d => d.k));
+const radiusOf = (k) => 2.6 + 7.4 * Math.sqrt((k - kMin) / Math.max(1, kMax - kMin));
+const yearR = (y) => R0 + 14 + (R1 - R0 - 14) * (Math.min(Math.max(y ?? Y0, Y0), Y1) - Y0) / (Y1 - Y0);
+
+// Position cible + relaxation anti-chevauchement (grille spatiale).
+let seed = 7; const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const nodes = DATA.map(d => {
+  const r = radiusOf(d.k);
+  if (ACHRO.has(d.f)) {
+    const a = rand() * 2 * Math.PI, rr = Math.sqrt(rand()) * (R0 - 20);
+    return { d, r, achro: true, tx: CX, ty: CY, x: CX + rr * Math.cos(a), y: CY + rr * Math.sin(a) };
+  }
+  const a = (d.h - 90) * Math.PI / 180, rr = yearR(d.y);
+  const tx = CX + rr * Math.cos(a), ty = CY + rr * Math.sin(a);
+  return { d, r, achro: false, tx, ty, x: tx + (rand() - .5), y: ty + (rand() - .5) };
+});
+
+(function relax() {
+  const cell = 24, pad = 1.2;
+  for (let it = 0; it < 140; it++) {
+    const grid = new Map();
+    nodes.forEach((n, i) => {
+      const key = `${Math.floor(n.x / cell)},${Math.floor(n.y / cell)}`;
+      (grid.get(key) || grid.set(key, []).get(key)).push(i);
+    });
+    for (const n of nodes) {
+      const gx = Math.floor(n.x / cell), gy = Math.floor(n.y / cell);
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+        for (const j of grid.get(`${gx + dx},${gy + dy}`) || []) {
+          const m = nodes[j]; if (m === n) continue;
+          let vx = n.x - m.x, vy = n.y - m.y, dist = Math.hypot(vx, vy) || .01;
+          const min = n.r + m.r + pad;
+          if (dist < min) { const push = (min - dist) / 2 / dist; n.x += vx * push; n.y += vy * push; m.x -= vx * push; m.y -= vy * push; }
+        }
+      }
+    }
+    const k = it < 100 ? .06 : .02;
+    for (const n of nodes) {
+      n.x += (n.tx - n.x) * k * (n.achro ? .5 : 1); n.y += (n.ty - n.y) * k * (n.achro ? .5 : 1);
+      const vx = n.x - CX, vy = n.y - CY, dist = Math.hypot(vx, vy);
+      if (n.achro && dist > R0 - 10 - n.r) { const s = (R0 - 10 - n.r) / dist; n.x = CX + vx * s; n.y = CY + vy * s; }
+      if (!n.achro && dist < R0 + 4 + n.r) { const s = (R0 + 4 + n.r) / dist; n.x = CX + vx * s; n.y = CY + vy * s; }
+      if (!n.achro && dist > R1 + 6) { const s = (R1 + 6) / dist; n.x = CX + vx * s; n.y = CY + vy * s; }
+    }
+  }
+})();
+
+// ---------- dessin ----------
+const G = document.getElementById("wheelG");
+function drawScaffold(g) {
+  // Anneau spectral : 360 segments de teinte.
+  const ring = el("g", { "aria-hidden": "true" }, g);
+  for (let h = 0; h < 360; h += 1) {
+    const a0 = (h - 90.6) * Math.PI / 180, a1 = (h - 89.4 + 1) * Math.PI / 180, r0 = RING, r1 = RING + 9;
+    el("path", {
+      d: `M${CX + r0 * Math.cos(a0)},${CY + r0 * Math.sin(a0)} L${CX + r1 * Math.cos(a0)},${CY + r1 * Math.sin(a0)} A${r1},${r1} 0 0 1 ${CX + r1 * Math.cos(a1)},${CY + r1 * Math.sin(a1)} L${CX + r0 * Math.cos(a1)},${CY + r0 * Math.sin(a1)} A${r0},${r0} 0 0 0 ${CX + r0 * Math.cos(a0)},${CY + r0 * Math.sin(a0)}Z`,
+      fill: `hsl(${h} 78% 52%)`,
+    }, ring);
+  }
+  // Anneaux d'années.
+  const years = el("g", { "aria-hidden": "true" }, g);
+  for (const y of [1850, 1900, 1950, 2000]) {
+    const r = yearR(y);
+    el("circle", { cx: CX, cy: CY, r, fill: "none", stroke: "rgba(242,239,233,.08)", "stroke-width": 1 }, years);
+    const a = (YEAR_AXIS - 90) * Math.PI / 180;
+    const t = el("text", { x: CX + r * Math.cos(a), y: CY + r * Math.sin(a) - 3, fill: "#7d7972", "font-size": 11,
+      "text-anchor": "middle", "font-family": "Inter, sans-serif", stroke: BG, "stroke-width": 4, "paint-order": "stroke" }, years);
+    t.textContent = y;
+  }
+  { const a = (YEAR_AXIS - 90) * Math.PI / 180, r = yearR(Y0);
+    const t = el("text", { x: CX + r * Math.cos(a), y: CY + r * Math.sin(a) - 3, fill: "#7d7972", "font-size": 11, "text-anchor": "middle",
+      "font-family": "Inter, sans-serif", stroke: BG, "stroke-width": 4, "paint-order": "stroke" }, years);
+    t.textContent = "≤ 1800"; }
+  el("circle", { cx: CX, cy: CY, r: R0 - 2, fill: "none", stroke: "rgba(242,239,233,.14)", "stroke-dasharray": "2 4" }, years);
+  // Repères de familles sur l'anneau.
+  for (const [deg, name] of [[0, "Rouge"], [27, "Orange"], [52, "Jaune"], [115, "Vert"], [180, "Cyan"], [225, "Bleu"], [272, "Violet"], [318, "Rose"]]) {
+    const a = (deg - 90) * Math.PI / 180, r = RING + 24 + 22 * Math.abs(Math.cos(a));
+    const t = el("text", { x: CX + r * Math.cos(a), y: CY + r * Math.sin(a) + 4, fill: "#9a968e", "font-size": 12,
+      "text-anchor": "middle", "font-family": "Inter, sans-serif", "letter-spacing": "1.5" }, years);
+    t.textContent = name.toUpperCase();
+  }
+}
+drawScaffold(G);
+
+const dotsG = el("g", {}, G);
+nodes.forEach(n => {
+  const darkAchro = n.d.f === "black";
+  n.el = el("circle", {
+    cx: n.x.toFixed(1), cy: n.y.toFixed(1), r: n.r.toFixed(2), fill: n.d.c,
+    stroke: darkAchro ? "#5d5a55" : BG, "stroke-width": darkAchro ? 1 : 1.2,
+  }, dotsG);
+});
+const coreLabel = el("text", { x: CX, y: CY + R0 + 0, "text-anchor": "middle", fill: "#6f6b65", "font-size": 0 }, G);
+
+// ---------- filtres & panneau ----------
+const sectors = Object.entries(DATA.reduce((m, d) => (m[d.s] = (m[d.s] || 0) + 1, m), {}))
+  .sort((a, b) => (a[0] === "Autre") - (b[0] === "Autre") || b[1] - a[1]);
+let current = null;
+const chips = document.getElementById("chips");
+const mkChip = (label, value, n) => {
+  const b = document.createElement("button");
+  b.className = "chip"; b.type = "button"; b.setAttribute("aria-pressed", value === current);
+  b.innerHTML = `${label}<small>${n}</small>`;
+  b.onclick = () => select(value);
+  chips.appendChild(b); return b;
+};
+const chipEls = [[null, mkChip("Toutes", null, DATA.length)], ...sectors.map(([s, n]) => [s, mkChip(s, s, n)])];
+
+const dist = (list) => {
+  const c = {}; list.forEach(d => c[d.f] = (c[d.f] || 0) + 1);
+  return FAMILIES.map(([k]) => [k, c[k] || 0]);
+};
+const ALL = Object.fromEntries(dist(DATA));
+
+function insightFor(list, sector) {
+  const n = list.length;
+  if (!sector) {
+    const top = dist(list).sort((a, b) => b[1] - a[1]);
+    const chroma = top.filter(([k]) => !ACHRO.has(k));
+    const mono = top.filter(([k]) => ACHRO.has(k)).reduce((s, [, v]) => s + v, 0);
+    return `Le <b>${FAM[chroma[0][0]].l.toLowerCase()}</b> domine : ${fmt(pct(chroma[0][1], n))} % des marques. ` +
+           `${fmt(pct(mono, n))} % se passent de couleur et misent sur le noir, le gris ou le blanc.`;
+  }
+  if (n < 15) return `Trop peu de marques (${n}) pour conclure sur ce secteur.`;
+  let best = null;
+  for (const [k, v] of dist(list)) {
+    if (v < Math.max(5, .05 * n)) continue;
+    const ratio = (v / n) / (ALL[k] / DATA.length);
+    if (!best || ratio > best.ratio) best = { k, v, ratio };
+  }
+  if (!best || best.ratio < 1.25) return `Aucune couleur n'y est nettement plus fréquente qu'ailleurs.`;
+  return `Le <b>${FAM[best.k].l.toLowerCase()}</b> y est <b>×${best.ratio.toFixed(1).replace(".", ",")}</b> plus fréquent ` +
+         `que dans l'ensemble des marques (${fmt(pct(best.v, n))} % contre ${fmt(pct(ALL[best.k], DATA.length))} %).`;
+}
+
+function select(sector) {
+  current = sector;
+  chipEls.forEach(([v, b]) => b.setAttribute("aria-pressed", v === sector));
+  const list = sector ? DATA.filter(d => d.s === sector) : DATA;
+  nodes.forEach(n => n.el.setAttribute("opacity", !sector || n.d.s === sector ? 1 : .1));
+  document.getElementById("selLabel").textContent = sector || "Toutes les marques";
+  document.getElementById("count").textContent = fmt(list.length);
+  document.getElementById("insight").innerHTML = insightFor(list, sector);
+  const dd = dist(list).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+  document.getElementById("bar").innerHTML = dd.map(([k, v]) =>
+    `<span style="flex:${v};background:${FAM[k].c}"></span>`).join("");
+  document.getElementById("rows").innerHTML = dd.map(([k, v]) => {
+    const p = pct(v, list.length), base = pct(ALL[k], DATA.length), delta = p - base;
+    const d = sector ? `${delta >= 0 ? "+" : "−"}${fmt(Math.abs(delta))} pt` : "";
+    return `<div class="row"><span class="sw" style="background:${FAM[k].c}"></span><span>${FAM[k].l}</span>` +
+           `<span class="v">${p > 0 && p < 1 ? "<1" : fmt(p)} %</span><span class="d">${d}</span></div>`;
+  }).join("");
+}
+
+// ---------- survol ----------
+const svg = document.getElementById("svg"), tip = document.getElementById("tip"), wheel = document.getElementById("wheel");
+let hot = null;
+svg.addEventListener("pointermove", (e) => {
+  const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+  const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+  let best = null, bd = 16;
+  for (const n of nodes) {
+    if (current && n.d.s !== current) continue;
+    const dd = Math.hypot(n.x - p.x, n.y - p.y) - n.r;
+    if (dd < bd) { bd = dd; best = n; }
+  }
+  if (hot && hot !== best) { hot.el.setAttribute("stroke", hot.d.f === "black" ? "#5d5a55" : BG); hot.el.setAttribute("stroke-width", hot.d.f === "black" ? 1 : 1.2); }
+  hot = best;
+  if (!best) { tip.style.opacity = 0; return; }
+  best.el.setAttribute("stroke", "#f2efe9"); best.el.setAttribute("stroke-width", 2);
+  dotsG.appendChild(best.el);
+  const box = wheel.getBoundingClientRect(), s = box.width / 1000;
+  tip.style.left = `${best.x * s}px`; tip.style.top = `${(best.y - best.r) * s}px`;
+  const d = best.d;
+  tip.innerHTML = `<b>${d.n}</b><span class="m">${d.s}${d.p ? " · " + d.p : ""}</span><br>` +
+                  `<span class="m">${d.y ? "Créée en " + d.y : "Date inconnue"}</span><br>` +
+                  `<i style="background:${d.c}"></i>${FAM[d.f].l} · ${d.c.toUpperCase()}`;
+  tip.style.opacity = 1;
+});
+svg.addEventListener("pointerleave", () => { tip.style.opacity = 0; });
+
+// ---------- tableau ----------
+(function table() {
+  const fams = FAMILIES.filter(([k]) => ALL[k]);
+  let h = `<table><thead><tr><th>Secteur</th><th>n</th>${fams.map(([, l]) => `<th>${l}</th>`).join("")}</tr></thead><tbody>`;
+  for (const [s] of sectors) {
+    const list = DATA.filter(d => d.s === s), c = Object.fromEntries(dist(list));
+    h += `<tr><td>${s}</td><td>${list.length}</td>${fams.map(([k]) => `<td>${fmt(pct(c[k], list.length))} %</td>`).join("")}</tr>`;
+  }
+  document.getElementById("table").innerHTML = h + "</tbody></table>";
+})();
+
+// ---------- texte d'intro ----------
+const years = DATA.filter(d => d.y).map(d => d.y);
+document.getElementById("lede").textContent =
+  `${fmt(DATA.length)} marques parmi les plus connues au monde, chacune peinte dans la couleur principale de son logo. ` +
+  `L'angle donne la teinte, la distance au centre l'année de création, de ${Math.min(...years)} à ${Math.max(...years)}.`;
+
+// ---------- export affiche ----------
+document.getElementById("export").onclick = () => {
+  const W = 1000, H = 1414;
+  const out = el("svg", { xmlns: NS, viewBox: `0 0 ${W} ${H}`, width: 1000 * 4.2, height: 1414 * 4.2 });
+  el("rect", { width: W, height: H, fill: BG }, out);
+  const txt = (x, y, s, attrs) => { const t = el("text", { x, y, fill: "#f2efe9", "font-family": "Fraunces, Georgia, serif", ...attrs }, out); t.textContent = s; return t; };
+  txt(70, 110, "BRAND COLOR INTELLIGENCE", { "font-family": "Inter, sans-serif", "font-size": 13, "letter-spacing": 3, fill: "#9a968e" });
+  txt(70, 190, "La roue chromatique", { "font-size": 68, "font-weight": 300 });
+  txt(70, 262, "des marques", { "font-size": 68, "font-weight": 300, "font-style": "italic" });
+  const g = G.cloneNode(true);
+  g.querySelectorAll('circle[stroke="#f2efe9"]').forEach(c => {  // retire le surlignage du survol
+    c.setAttribute("stroke", c.getAttribute("fill") === "#000000" ? "#5d5a55" : BG); c.setAttribute("stroke-width", 1.2); });
+  g.querySelectorAll("circle[opacity]").forEach(c => c.removeAttribute("opacity"));
+  g.setAttribute("transform", `translate(0, 300)`);
+  out.appendChild(g);
+  const foot = [
+    `${fmt(DATA.length)} marques · angle = teinte du logo · distance au centre = année de création · taille = notoriété`,
+    "Au centre : les marques noir, gris ou blanc. Données : Wikidata, Wikimedia Commons.",
+  ];
+  foot.forEach((s, i) => txt(70, 1335 + i * 22, s, { "font-family": "Inter, sans-serif", "font-size": 13, fill: "#9a968e" }));
+  const blob = new Blob([new XMLSerializer().serializeToString(out)], { type: "image/svg+xml" });
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "roue-chromatique-des-marques.svg" });
+  a.click(); URL.revokeObjectURL(a.href);
+};
+
+select(null);
+</script>
+</body>
+</html>

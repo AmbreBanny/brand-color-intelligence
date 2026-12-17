@@ -31,6 +31,7 @@ Wikimedia Commons ──►            └─► data/logos/*.png
 | Couleurs | `src/colors.py` | Retire la transparence et le fond uniforme, extrait 5 couleurs (k-means), puis désigne la **couleur de marque** : la teinte chromatique dominante (≥ 10 %), ou à défaut le noir/gris/blanc |
 | Secteurs | `src/sectors.py` | Regroupe les centaines de secteurs Wikidata en 11 macro-secteurs |
 | Analyse | `src/analyze.py`, `sql/` | Tables SQL (DuckDB) et tests statistiques |
+| Visualisation | `src/wheel.py` | **La roue chromatique des marques** : chaque marque est un point dans sa couleur (angle = teinte, distance au centre = année de création, taille = notoriété), filtrable par secteur, exportable en affiche SVG |
 
 ## Lancer le projet
 
@@ -40,6 +41,7 @@ export BCI_CONTACT="https://github.com/<toi>/brand-color-intelligence"  # exigé
 python -m src.collect      # environ 15 min (logos SVG rendus en PNG localement), --reuse pour reprendre
 python -m src.colors
 python -m src.analyze
+python -m src.wheel        # -> outputs/wheel.html (roue chromatique interactive + export affiche)
 python -m pytest           # tests
 ```
 

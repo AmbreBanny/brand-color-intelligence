@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La roue chromatique des marques — Brand Color Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f11; --panel: #17171a; --ink: #f2efe9; --muted: #9a968e; --faint: #5d5a55;
+    --rule: rgba(242, 239, 233, .09); --accent: #f2efe9;
+    --serif: "Fraunces", Georgia, serif; --sans: "Inter", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); }
+  body { -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 48px 32px 64px; }
+  header { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end; margin-bottom: 28px; }
+  .eyebrow { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin: 0 0 14px; }
+  h1 { font-family: var(--serif); font-weight: 300; font-size: clamp(40px, 6vw, 76px); line-height: .98; margin: 0; letter-spacing: -.02em; }
+  h1 em { font-style: italic; font-weight: 300; }
+  .lede { color: var(--muted); max-width: 620px; font-size: 16px; line-height: 1.55; margin: 18px 0 0; }
+  .btn { font: 500 13px var(--sans); color: var(--ink); background: transparent; border: 1px solid var(--rule);
+         border-radius: 999px; padding: 10px 16px; cursor: pointer; }
+  .btn:hover { border-color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; }
+  .chip { font: 500 13px var(--sans); color: var(--muted); background: var(--panel); border: 1px solid transparent;
+          border-radius: 999px; padding: 8px 14px; cursor: pointer; }
+  .chip:hover { color: var(--ink); }
+  .chip[aria-pressed="true"] { color: var(--bg); background: var(--ink); }
+  .chip:focus-visible, .btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .chip small { opacity: .6; margin-left: 4px; font-weight: 400; }
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 40px; align-items: start; }
+  .wheel { position: relative; aspect-ratio: 1; width: 100%; }
+  .wheel svg { width: 100%; height: 100%; display: block; }
+  aside { position: sticky; top: 24px; }
+  .big { font-family: var(--serif); font-weight: 300; font-size: 64px; line-height: 1; letter-spacing: -.02em; }
+  .label { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+  .block { padding: 22px 0; border-top: 1px solid var(--rule); }
+  .block:first-child { border-top: 0; padding-top: 0; }
+  .insight { font-family: var(--serif); font-size: 22px; line-height: 1.3; margin: 0; }
+  .insight b { font-weight: 600; }
+  .bar { display: flex; height: 14px; gap: 2px; margin: 10px 0 14px; }
+  .bar span { display: block; height: 100%; border-radius: 2px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); }
+  .rows { display: grid; gap: 7px; font-size: 13px; }
+  .row { display: grid; grid-template-columns: 12px 1fr auto auto; gap: 10px; align-items: center; }
+  .sw { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+  .row .v { font-variant-numeric: tabular-nums; }
+  .row .d { font-variant-numeric: tabular-nums; color: var(--muted); min-width: 54px; text-align: right; font-size: 12px; }
+  .tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); border-radius: 8px;
+         padding: 10px 12px; font-size: 13px; line-height: 1.4; min-width: 170px; transform: translate(-50%, calc(-100% - 14px));
+         opacity: 0; transition: opacity .12s; box-shadow: 0 8px 30px rgba(0,0,0,.4); }
+  .tip b { display: block; font-size: 14px; }
+  .tip .m { color: #57544f; }
+  .tip i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: -1px; margin-right: 6px;
+           box-shadow: inset 0 0 0 1px rgba(0,0,0,.2); }
+  .legend { display: flex; flex-wrap: wrap; gap: 22px; color: var(--muted); font-size: 12px; margin-top: 18px; }
+  details { margin-top: 48px; border-top: 1px solid var(--rule); padding-top: 20px; color: var(--muted); font-size: 13px; }
+  summary { cursor: pointer; color: var(--ink); }
+  table { border-collapse: collapse; margin-top: 16px; font-variant-numeric: tabular-nums; width: 100%; }
+  th, td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--rule); }
+  th:first-child, td:first-child { text-align: left; }
+  footer { margin-top: 40px; color: var(--faint); font-size: 12px; line-height: 1.6; }
+  footer a { color: var(--muted); }
+  @media (max-width: 900px) { .stage { grid-template-columns: 1fr; } aside { position: static; } header { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <p class="eyebrow">Brand Color Intelligence · une analyse data</p>
+      <h1>La roue chromatique<br><em>des marques</em></h1>
+      <p class="lede" id="lede"></p>
+    </div>
+    <button class="btn" id="export" type="button">Télécharger l'affiche (SVG)</button>
+  </header>
+
+  <div class="chips" id="chips" role="group" aria-label="Filtrer par secteur"></div>
+
+  <div class="stage">
+    <div class="wheel" id="wheel">
+      <svg id="svg" viewBox="0 0 1000 1000" role="img" aria-labelledby="svgTitle">
+        <title id="svgTitle">Roue chromatique : chaque point est une marque, placé selon sa teinte (angle) et son année de création (distance au centre).</title>
+        <g id="wheelG"></g>
+      </svg>
+      <div class="tip" id="tip" role="status"></div>
+    </div>
+    <aside>
+      <div class="block">
+        <p class="label" id="selLabel">Toutes les marques</p>
+        <div class="big" id="count"></div>
+      </div>
+      <div class="block">
+        <p class="label">Ce qui ressort</p>
+        <p class="insight" id="insight"></p>
+      </div>
+      <div class="block">
+        <p class="label">Couleurs de marque</p>
+        <div class="bar" id="bar" aria-hidden="true"></div>
+        <div class="rows" id="rows"></div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="legend">
+    <span>Angle — teinte de la couleur principale du logo</span>
+    <span>Distance au centre — année de création</span>
+    <span>Taille — notoriété (articles Wikipédia)</span>
+    <span>Noyau — marques noir, gris ou blanc</span>
+  </div>
+
+  <details>
+    <summary>Voir les données (secteur × couleur)</summary>
+    <div id="table"></div>
+  </details>
+
+  <footer>
+    Données : Wikidata (CC0) et logos Wikimedia Commons. Couleur de marque = teinte chromatique dominante du logo (≥ 10 % des pixels), extraite par k-means.
+    Les logos sont des marques déposées de leurs propriétaires.
+  </footer>
+</div>
+
+<script>
+const DATA = [{"n":"VfL Wolfsburg","c":"#08633d","f":"green","h":154.9,"s":"Autre","y":1945,"k":81,"p":"Germany"},{"n":"Gazprom","c":"#007ac2","f":"blue","h":202.3,"s":"Tech & Télécoms","y":1989,"k":78,"p":"Russia"},{"n":"Carl's Jr.","c":"#fecf21","f":"yellow","h":47.2,"s":"Alimentation & Boissons","y":1941,"k":60,"p":"United States"},{"n":"Embraer","c":"#100690","f":"blue","h":244.3,"s":"Transport & Logistique","y":1969,"k":62,"p":"Brazil"},{"n":"Rotten Tomatoes","c":"#fa320a","f":"red","h":10.0,"s":"Autre","y":1998,"k":76,"p":"United States"},{"n":"IndiGo","c":"#001b94","f":"blue","h":229.1,"s":"Autre","y":2005,"k":49,"p":"India"},{"n":"The Lego Group","c":"#e3010b","f":"red","h":357.3,"s":"Tech & Télécoms","y":1932,"k":52,"p":"Denmark"},{"n":"Warner Bros. Discovery","c":"#0221af","f":"blue","h":229.2,"s":"Médias & Divertissement","y":2022,"k":58,"p":"United States"},{"n":"Comcast","c":"#5773df","f":"blue","h":227.6,"s":"Tech & Télécoms","y":1963,"k":53,"p":"United States"},{"n":"Vivendi","c":"#7a1f5e","f":"pink","h":318.5,"s":"Autre","y":1981,"k":50,"p":"France"},{"n":"Carlsberg Group","c":"#00321e","f":"green","h":156.0,"s":"Alimentation & Boissons","y":1847,"k":54,"p":"Denmark"},{"n":"Adobe","c":"#eb1000","f":"red","h":4.1,"s":"Tech & Télécoms","y":1982,"k":87,"p":"United States"},{"n":"Anthropic","c":"#20201f","f":"black","h":60.0,"s":"Autre","y":2021,"k":66,"p":"United States"},{"n":"Nikon","c":"#ffe104","f":"yellow","h":52.8,"s":"Autre","y":1917,"k":67,"p":"Japan"},{"n":"Sega","c":"#0f7abc","f":"blue","h":202.9,"s":"Tech & Télécoms","y":1960,"k":73,"p":"Japan"},{"n":"Pixar","c":"#000000","f":"black","h":0.0,"s":"Médias & Divertissement","y":1986,"k":94,"p":"United States"},{"n":"Belgrade Nikola Tesla Airport","c":"#004489","f":"blue","h":210.2,"s":"Transport & Logistique","y":1992,"k":56,"p":"Serbia"},{"n":"Levi Strauss & Co.","c":"#c41230","f":"red","h":349.9,"s":"Mode & Luxe","y":1853,"k":51,"p":"United States"},{"n":"TV Azteca","c":"#3b52a9","f":"blue","h":227.5,"s":"Médias & Divertissement","y":1993,"k":85,"p":"Mexico"},{"n":"AMD","c":"#000000","f":"black","h":0.0,"s":"Tech & Télécoms","y":1969,"k":79,"p":"United States"},{"n":"Reuters","c":"#d64000","f":"orange","h":17.9,"s":"Tech & Télécoms","y":1851,"k":90,"p":"United Kingdom"},{"n":"Walt Disney Studios Motion Pictures","c":"#808080","f":"gray","h":0.0,"s":"Autre","y":1953,"k":53,"p":"United States"},{"n":"Alibaba Group","c":"#ff5a00","f":"orange","h":21.2,"s":"Tech & Télécoms","y":1999,"k":70,"p":"People's Republic of China"},{"n":"ZTE","c":"#00bffe","f":"cyan","h":194.9,"s":"Tech & Télécoms","y":1985,"k":50,"p":"People's Republic of China"},{"n":"Nokia","c":"#005aff","f":"blue","h":218.8,"s":"Tech & Télécoms","y":1865,"k":112,"p":"Finland"},{"n":"Juventus FC","c":"#000000","f":"black","h":0.0,"s":"Autre","y":1897,"k":132,"p":"Italy"},{"n":"Orange","c":"#ffc189","f":"orange","h":28.5,"s":"Autre","y":1988,"k":50,"p":"France"},{"n":"Supercell","c":"#100f0d","f":"black","h":40.0,"s":"Tech & Télécoms","y":2010,"k":52,"p":"Finland"},{"n":"Capcom","c":"#0a4da4","f":"blue","h":213.9,"s":"Tech & Télécoms","y":1979,"k":58,"p":"Japan"},{"n":"Sun Microsystems","c":"#5382a1","f":"blue","h":203.8,"s":"Tech & Télécoms","y":1982,"k":74,"p":"United States"},{"n":"Lenovo","c":"#e1140a","f":"red","h":2.8,"s":"Tech & Télécoms","y":1984,"k":83,"p":"People's Republic of China"},{"n":"Michelin","c":"#27509b","f":"blue","h":218.8,"s":"Automobile","y":1889,"k":62,"p":"France"},{"n":"Lidl","c":"#fff000","f":"yellow","h":56.5,"s":"Alimentation & Boissons","y":1973,"k":58,"p":"Germany"},{"n":"Bayer","c":"#103850","f":"blue","h":202.5,"s":"Énergie & Industrie","y":1863,"k":66,"p":"Germany"},{"n":"BP","c":"#109a2e","f":"green","h":133.0,"s":"Énergie & Industrie","y":1909,"k":66,"p":"United Kingdom"},{"n":"Xerox","c":"#d40e2a","f":"red","h":351.5,"s":"Tech & Télécoms","y":1906,"k":54,"p":"United States"},{"n":"ASUS","c":"#000000","f":"black","h":0.0,"s":"Tech & Télécoms","y":1989,"k":72,"p":"Taiwan"},{"n":"Jack in the Box","c":"#e61634","f":"red","h":351.3,"s":"Alimentation & Boissons","y":1951,"k":63,"p":"United States"},{"n":"TotalEnergies","c":"#ff0000","f":"red","h":0.0,"s":"Énergie & Industrie","y":1924,"k":67,"p":"France"},{"n":"Shell","c":"#dd1d21","f":"red","h":358.8,"s":"Énergie & Industrie","y":1890,"k":76,"p":"United Kingdom"},{"n":"ExxonMobil","c":"#ed1b2d","f":"red","h":354.9,"s":"Énergie & Industrie","y":1882,"k":71,"p":"United States"},{"n":"Vimeo","c":"#1ab7ea","f":"cyan","h":194.7,"s":"Autre","y":2004,"k":56,"p":"United States"},{"n":"smart","c":"#000000","f":"black","h":0.0,"s":"Automobile","y":1994,"k":49,"p":"Germany"},{"n":"Volkswagen Group","c":"#002733","f":"cyan","h":194.1,"s":"Automobile","y":1937,"k":69,"p":"Germany"},{"n":"Air Berlin","c":"#cc2234","f":"red","h":353.6,"s":"Autre","y":1978,"k":50,"p":"Germany"},{"n":"Unilever","c":"#0f0e9a","f":"blue","h":240.4,"s":"Énergie & Industrie","y":1929,"k":65,"p":"United Kingdom"},{"n":"Puma","c":"#000000","f":"black","h":0.0,"s":"Mode & Luxe","y":1948,"k":70,"p":"Germany"},{"n":"Google DeepMind","c":"#0053d6","f":"blue","h":216.7,"s":"Autre","y":2010,"k":57,"p":"United Kingdom"},{"n":"Yamaha Motor Company","c":"#ff0404","f":"red","h":0.0,"s":"Automobile","y":1955,"k":94,"p":"Japan"},{"n":"Dutch East India Company","c":"#000000","f":"black","h":0.0,"s":"Autre","y":1602,"k":91,"p":"Dutch Republic"},{"n":"Huawei","c":"#232527","f":"black","h":210.0,"s":"Tech & Télécoms","y":1987,"k":96,"p":"People's Republic of China"},{"n":"Nestlé","c":"#939ca1","f":"gray","h":201.4,"s":"Alimentation & Boissons","y":1866,"k":92,"p":"Switzerland"},{"n":"LG Electronics","c":"#bb2341","f":"red","h":348.2,"s":"Distribution","y":1958,"k":54,"p":"South Korea"},{"n":"Q1630304","c":"#1ce783","f":"green","h":150.4,"s":"Autre","y":2007,"k":51,"p":"United States"},{"n":"Xiaomi","c":"#ff6900","f":"orange","h":24.7,"s":"Tech & Télécoms","y":2010,"k":88,"p":"People's Republic of China"},{"n":"AB Volvo","c":"#000000","f":"black","h":0.0,"s":"Automobile","y":1927,"k":73,"p":"Sweden"},{"n":"Koninklijke Philips NV","c":"#0b5ed8","f":"blue","h":215.7,"s":"Tech & Télécoms","y":1891,"k":78,"p":"Netherlands"},{"n":"Ryanair","c":"#073590","f":"blue","h":219.9,"s":"Autre","y":1985,"k":75,"p":"Ireland"},{"n":"Sauber Motorsport","c":"#de3227","f":"red","h":3.6,"s":"Médias & Divertissement","y":1970,"k":56,"p":"Switzerland"},{"n":"Cisco","c":"#049fd9","f":"blue","h":196.3,"s":"Tech & Télécoms","y":1984,"k":70,"p":"United States"},{"n":"Electronic Arts","c":"#ff4747","f":"red","h":0.0,"s":"Tech & Télécoms","y":1982,"k":71,"p":"United States"},{"n":"United Airlines","c":"#1414d2","f":"blue","h":240.0,"s":"Transport & Logistique","y":1926,"k":79,"p":"United States"},{"n":"Fender Musical Instruments Corporation","c":"#ed1c2e","f":"red","h":354.8,"s":"Autre","y":1946,"k":49,"p":"United States"},{"n":"Gucci","c":"#000000","f":"black","h":0.0,"s":"Mode & Luxe","y":1921,"k":75,"p":"Italy"},{"n":"Metro-Goldwyn-Mayer","c":"#000000","f":"black","h":0.0,"s":"Médias & Divertissement","y":1924,"k":77,"p":"United States"},{"n":"Bridgestone","c":"#231815","f":"black","h":12.9,"s":"Énergie & Industrie","y":1931,"k":52,"p":"Japan"},{"n":"Heineken International","c":"#005127","f":"green","h":148.9,"s":"Alimentation & Boissons","y":1864,"k":52,"p":"Netherlands"},{"n":"Stellantis North America","c":"#233781","f":"blue","h":227.2,"s":"Automobile","y":2009,"k":63,"p":"United States"},{"n":"Suzuki Motor Corporation","c":"#00368f","f":"blue","h":217.3,"s":"Automobile","y":1909,"k":83,"p":"Japan"},{"n":"Maersk","c":"#43b1d6","f":"blue","h":195.1,"s":"Transport & Logistique","y":1904,"k":49,"p":"Denmark"},{"n":"Nvidia","c":"#76b900","f":"green","h":81.7,"s":"Tech & Télécoms","y":1993,"k":87,"p":"United States"},{"n":"Mitsubishi","c":"#e60012","f":"red","h":355.3,"s":"Autre","y":1870,"k":71,"p":"Japan"},{"n":"News Corporation","c":"#00619a","f":"blue","h":202.2,"s":"Médias & Divertissement","y":1980,"k":50,"p":"United States"},{"n":"Air Canada","c":"#f01428","f":"red","h":354.5,"s":"Transport & Logistique","y":1937,"k":69,"p":"Canada"},{"n":"Major League Soccer","c":"#000000","f":"black","h":0.0,"s":"Autre","y":1993,"k":71,"p":"Canada"},{"n":"HTC","c":"#8cc751","f":"green","h":90.0,"s":"Tech & Télécoms","y":1997,"k":67,"p":"Taiwan"},{"n":"Fujitsu","c":"#ea0000","f":"red","h":0.0,"s":"Tech & Télécoms","y":1935,"k":52,"p":"Japan"},{"n":"Ultimate Fighting Championship","c":"#d20a0a","f":"red","h":0.0,"s":"Autre","y":1993,"k":63,"p":"United States"},{"n":"Scandinavian Airlines","c":"#0002be","f":"blue","h":239.4,"s":"Transport & Logistique","y":1946,"k":64,"p":"Norway"},{"n":"SEAT","c":"#000000","f":"black","h":0.0,"s":"Automobile","y":1950,"k":58,"p":"Spain"},{"n":"Q188273","c":"#000000","f":"black","h":0.0,"s":"Tech & Télécoms","y":1986,"k":63,"p":"France"},{"n":"H&M","c":"#cc071e","f":"red","h":353.0,"s":"Mode & Luxe","y":1947,"k":70,"p":"Sweden"},{"n":"Yamaha","c":"#472179","f":"purple","h":265.9,"s":"Tech & Télécoms","y":1987,"k":58,"p":"Japan"},{"n":"Tata Motors Limited","c":"#1467b3","f":"blue","h":208.7,"s":"Automobile","y":2024,"k":70,"p":"India"},{"n":"Asian Development Bank","c":"#00246a","f":"blue","h":219.6,"s":"Autre","y":1966,"k":74,"p":"Philippines"},{"n":"Delta Air Lines","c":"#003d79","f":"blue","h":209.8,"s":"Transport & Logistique","y":1925,"k":75,"p":"United States"},{"n":"Norwegian Broadcasting Corporation","c":"#05055b","f":"blue","h":240.0,"s":"Médias & Divertissement","y":1933,"k":55,"p":"Norway"},{"n":"HSBC","c":"#db0111","f":"red","h":355.6,"s":"Finance","y":1865,"k":62,"p":"United Kingdom"},{"n":"easyJet","c":"#ff6600","f":"orange","h":24.0,"s":"Autre","y":1995,"k":61,"p":"United Kingdom"},{"n":"WarnerMedia","c":"#000000","f":"black","h":0.0,"s":"Tech & Télécoms","y":1990,"k":59,"p":"United States"},{"n":"JPMorgan Chase","c":"#000000","f":"black","h":0.0,"s":"Finance","y":1968,"k":59,"p":"United States"},{"n":"Czech Airlines","c":"#ef001e","f":"red","h":352.5,"s":"Transport & Logistique","y":1923,"k":58,"p":"Czech Republic"},{"n":"Prada","c":"#000000","f":"black","h":0.0,"s":"Mode & Luxe","y":1913,"k":67,"p":"Italy"},{"n":"UBS","c":"#e60000","f":"red","h":0.0,"s":"Finance","y":1854,"k":56,"p":"Switzerland"},{"n":"Goldman Sachs","c":"#000000","f":"black","h":0.0,"s":"Finance","y":1869,"k":62,"p":"United States"},{"n":"Texas Instruments","c":"#be372f","f":"red","h":3.4,"s":"Tech & Télécoms","y":1930,"k":54,"p":"United States"},{"n":"AC Sparta Prague","c":"#020101","f":"black","h":0.0,"s":"Médias & Divertissement","y":1893,"k":56,"p":"Czech Republic"},{"n":"SpaceX","c":"#000000","f":"black","h":0.0,"s":"Autre","y":2002,"k":118,"p":"United States"},{"n":"Guinness","c":"#d2948b","f":"red","h":7.6,"s":"Autre","y":1759,"k":63,"p":"Ireland"},{"n":"American Express","c":"#2684d7","f":"blue","h":208.1,"s":"Finance","y":1850,"k":56,"p":"United States"},{"n":"SK Slavia Prague","c":"#ed1b2f","f":"red","h":354.3,"s":"Autre","y":1892,"k":56,"p":"Czech Republic"},{"n":"Oracle Corporation","c":"#c64634","f":"red","h":7.4,"s":"Tech & Télécoms","y":1977,"k":79,"p":"United States"},{"n":"Q200491","c":"#000000","f":"black","h":0.0,"s":"Tech & Télécoms","y":1979,"k":57,"p":"United States"},{"n":"Nissan","c":"#000000","f":"black","h":0.0,"s":"Automobile","y":1933,"k":90,"p":"Japan"},{"n":"Finnair","c":"#0b1560","f":"blue","h":232.9,"s":"Transport & Logistique","y":1923,"k":59,"p":"Finland"},{"n":"RCA Records","c":"#000000","f":"black","h":0.0,"s":"Autre","y":1901,"k":50,"p":"United States"},{"n":"All Nippon Airways","c":"#223f9a","f":"blue","h":225.5,"s":"Transport & Logistique","y":1952,"k":58,"p":"Japan"},{"n":"Air New Zealand","c":"#221f1f","f":"black","h":0.0,"s":"Transport & Logistique","y":1940,"k":55,"p":"New Zealand"},{"n":"Sberbank","c":"#22a239","f":"green","h":130.8,"s":"Finance","y":1991,"k":49,"p":"Russia"},{"n":"Pfizer","c":"#2b01be","f":"blue","h":253.3,"s":"Santé","y":1849,"k":76,"p":"United States"},{"n":"Samsung Electronics","c":"#1428a0","f":"blue","h":231.4,"s":"Tech & Télécoms","y":1969,"k":62,"p":"South Korea"},{"n":"Q207708","c":"#bf1313","f":"red","h":0.0,"s":"Médias & Divertissement","y":1996,"k":52,"p":"United States"},{"n":"Pirelli","c":"#ed1925","f":"red","h":356.6,"s":"Autre","y":1872,"k":53,"p":"Italy"},{"n":"Square Enix","c":"#000000","f":"black","h":0.0,"s":"Tech & Télécoms","y":1975,"k":50,"p":"Japan"},{"n":"Atari","c":"#fffefe","f":"white","h":0.0,"s":"Tech & Télécoms","y":1972,"k":50,"p":"United States"},{"n":"Monsanto","c":"#4c866e","f":"green","h":155.2,"s":"Tech & Télécoms","y":1901,"k":51,"p":"United States"},{"n":"Alphabet Inc.","c":"#ed1c24","f":"red","h":357.7,"s":"Tech & Télécoms","y":2015,"k":76,"p":"United States"},{"n":"oppo","c":"#006b33","f":"green","h":148.6,"s":"Tech & Télécoms","y":2004,"k":64,"p":"People's Republic of China"},{"n":"Petrobras","c":"#018642","f":"green","h":149.3,"s":"Énergie & Industrie","y":1953,"k":51,"p":"Brazil"},{"n":"Warner Music Group","c":"#0032a0","f":"blue","h":221.2,"s":"Médias & Divertissement","y":1958,"k":50,"p":"United States"},{"n":"Asiana Airlines","c":"#e70013","f":"red","h":355.1,"s":"Autre","y":1988,"k":50,"p":"South Korea"},{"n":"SkyTeam","c":"#08397d","f":"blue","h":214.9,"s":"Autre","y":2000,"k":54,"p":"Netherlands"},{"n":"Procter & Gamble","c":"#073390","f":"blue","h":220.7,"s":"Santé","y":1837,"k":63,"p":"United States"},{"n":"Lehman Brothers","c":"#005849","f":"cyan","h":169.8,"s":"Finance","y":1850,"k":50,"p":"United States"},{"n":"Japan Airlines","c":"#000000","f":"black","h":0.0,"s":"Transport & Logistique","y":1951,"k":62,"p":"Japan"},{"n":"Baku Metro","c":"#de166a","f":"pink","h":334.8,"s":"Autre","y":1940,"k":78,"p":"Azerbaijan"},{"n":"Viacom","c":"#000000","f":"black","h":0.0,"s":"Médias & Divertissement","y":2005,"k":52,"p":"United States"},{"n":"Volvo Cars","c":"#000000","f":"black","h":0.0,"s":"Automobile","y":1927,"k":54,"p":"Sweden"},{"n":"Sveriges Television","c":"#000000","f":"black","h":0.0,"s":"Médias & Divertissement","y":1934,"k":49,"p":"Sweden"},{"n":"OpenAI","c":"#000000","f":"black","h":0.0,"s":"Autre","y":2015,"k":100,"p":"United States"},{"n":"Casio","c":"#003296","f":"blue","h":220.0,"s":"Tech & Télécoms","y":1957,"k":56,"p":"Japan"},{"n":"Bell Labs","c":"#005aff","f":"blue","h":218.8,"s":"Tech & Télécoms","y":1925,"k":57,"p":"United States"},{"n":"Berkshire Hathaway","c":"#2e3192","f":"blue","h":238.2,"s":"Finance","y":1955,"k":56,"p":"United States"},{"n":"Vespa","c":"#2e3192","f":"blue","h":238.2,"s":"Automobile","y":1946,"k":54,"p":"Italy"},{"n":"Chanel","c":"#000000","f":"black","h":0.0,"s":"Mode & Luxe","y":1899,"k":64,"p":"France"},{"n":"NEC","c":"#1414a0","f":"blue","h":240.0,"s":"Tech & Télécoms","y":1899,"k":52,"p":"Japan"},{"n":"United Artists","c":"#000000","f":"black","h":0.0,"s":"Médias & Divertissement","y":1919,"k":60,"p":"United States"},{"n":"Saab Group","c":"#0d254d","f":"blue","h":217.5,"s":"Transport & Logistique","y":1937,"k":51,"p":"Sweden"},{"n":"Citigroup","c":"#255be3","f":"blue","h":222.9,"s":"Finance","y":1812,"k":50,"p":"United States"},{"n":"BlackRock","c":"#000000","f":"black","h":0.0,"s":"Finance","y":1988,"k":56,"p":"United States"},{"n":"Logitech","c":"#000000","f":"black","h":0.0,"s":"Tech & Télécoms","y":1981,"k":50,"p":"United States"},{"n":"Box Office Mojo","c":"#20abcb","f":"cyan","h":191.2,"s":"Autre","y":1999,"k":60,"p":"United States"},{"n":"Microsoft","c":"#ffba00","f":"yellow","h":43.8,"s":"Tech & Télécoms","y":1975,"k":178,"p":"United States"},{"n":"Alexa Internet","c":"#23334a","f":"blue","h":215.4,"s":"Tech & Télécoms","y":1996,"k":73,"p":"United States"},{"n":"Q2308012","c":"#000000","f":"black","h":0.0,"s":"Automobile","y":2000,"k":72,"p":"France"},{"n":"AvtoVAZ","c":"#0061aa","f":"blue","h":205.8,"s":"Automobile","y":1966,"k":49,"p":"Russia"},{"n":"Airbus","c":"#00205b","f":"blue","h":218.9,"s":"Transport & Logistique","y":1998,"k":50,"p":"France"},{"n":"Audi AG","c":"#000000","f":"black","h":0.0,"s":"Automobile","y":1909,"k":115,"p":"Germany"},{"n":"NASCAR","c":"#007bc3","f":"blue","h":202.2,"s":"Autre","y":1948,"k":61,"p":"United States"},{"n":"Robert Bosch","c":"#ed0007","f":"red","h":358.2,"s":"Tech & Télécoms","y":1886,"k":67,"p":"Netherlands"},{"n":"Rolls-Royce Motor Cars","c":"#000000","f":"black","h":0.0,"s":"Automobile","y":1998,"k":62,"p":"United Kingdom"},{"n":"Lucasfilm","c":"#000000","f":"black","h":0.0,"s":"Médias & Divertissement","y":1971,"k":60,"p":"United States"},{"n":"Subway","c":"#f4eb19","f":"yellow","h":57.5,"s":"Alimentation & Boissons","y":1965,"k":58,"p":"United States"},{"n":"Barclays","c":"#00adee","f":"blue","h":196.4,"s":"Finance","y":1690,"k":54,"p":"United Kingdom"},{"n":"Volkswagen","c":"#001e50","f":"blue","h":217.5,"s":"Automobile","y":1937,"k":124,"p":"Germany"},{"n":"Intel","c":"#0068b5","f":"blue","h":205.5,"s":"Tech & Télécoms","y":1968,"k":103,"p":"United States"},{"n":"Motorola","c":"#0f59a0","f":"blue","h":209.4,"s":"Tech & Télécoms","y":1928,"k":78,"p":"United States"},{"n":"7-Eleven","c":"#eb0f2a","f":"red","h":352.6,"s":"Distribution","y":1927,"k":52,"p":"United States"},{"n":"Uniqlo","c":"#f04146","f":"red","h":358.3,"s":"Mode & Luxe","y":1984,"k":68,"p":"Japan"},{"n":"BMW","c":"#6f6f6f","f":"gray","h":0.0,"s":"Automobile","y":1916,"k":118,"p":"Germany"},{"n":"Alfa Romeo","c":"#610a12","f":"red","h":354.5,"s":"Automobile","y":1910,"k":78,"p":"Italy"},{"n":"Aston Martin Lagonda","c":"#000000","f":"black","h":0.0,"s":"Automobile","y":null,"k":68,"p":"United Kingdom"},{"n":"Bentley","c":"#474843","f":"gray","h":72.0,"s":"Automobile","y":1919,"k":61,"p":"United Kingdom"},{"n":"Buick","c":"#233164","f":"blue","h":227.1,"s":"Automobile","y":1899,"k":54,"p":"United States"},{"n":"Dacia","c":"#646b52","f":"gray","h":76.8,"s":"Automobile","y":1966,"k":53,"p":"Romania"},{"n":"Mercedes-Benz Group","c":"#000000","f":"black","h":0.0,"s":"Automobile","y":1998,"k":73,"p":"Germany"},{"n":"Groupe PSA","c":"#2a385a","f":"blue","h":222.5,"s":"Automobile","y":1976,"k":52,"p":"France"},{"n":"Dodge","c":"#000000","f":"black","h":0.0,"s":"Automobile","y":1900,"k":54,"p":"United States"},{"n":"AOL","c":"#000000","f":"black","h":0.0,"s":"Tech & Télécoms","y":1983,"k":53,"p":"United States"},{"n":"Ferrari","c":"#000000","f":"black","h":0.0,"s":"Automobile","y":1947,"k":98,"p":"Italy"},{"n":"Fiat","c":"#36c6fb","f":"blue","h":196.1,"s":"Automobile","y":1899,"k":88,"p":"Italy"},{"n":"Neuralink","c":"#000000","f":"black","h":0.0,"s":"Tech & Télécoms","y":2016,"k":59,"p":"United States"},{"n":"Škoda Auto","c":"#0d392e","f":"green","h":165.0,"s":"Automobile","y":1895,"k":80,"p":"Czech Republic"},{"n":"Isuzu","c":"#e60012","f":"red","h":355.3,"s":"Automobile","y":1934,"k":53,"p":"Japan"},{"n":"AliExpress","c":"#fd2751","f":"red","h":348.2,"s":"Tech & Télécoms","y":null,"k":50,"p":"People's Republic of China"},{"n":"Iveco","c":"#000000","f":"black","h":0.0,"s":"Automobile","y":1975,"k":52,"p":"Italy"},{"n":"Jeep","c":"#424d07","f":"green","h":69.4,"s":"Automobile","y":1941,"k":67,"p":"United States"},{"n":"Dell","c":"#007db8","f":"blue","h":199.2,"s":"Tech & Télécoms","y":1989,"k":81,"p":"United States"},{"n":"Apple Inc.","c":"#000000","f":"black","h":0.0,"s":"Tech & Télécoms","y":1976,"k":184,"p":"United States"},{"n":"Chevron Corporation","c":"#2e9fd2","f":"blue","h":198.7,"s":"Énergie & Industrie","y":null,"k":60,"p":"United States"},{"n":"Cathay Pacific","c":"#005c62","f":"cyan","h":183.7,"s":"Autre","y":1946,"k":57,"p":"People's Republic of China"},{"n":"Singapore Airlines","c":"#00266b","f":"blue","h":218.7,"s":"Transport & Logistique","y":1964,"k":66,"p":"Singapore"},{"n":"Virgin Atlantic","c":"#5b056a","f":"pink","h":291.1,"s":"Autre","y":1984,"k":55,"p":"United Kingdom"},{"n":"American Airlines","c":"#334357","f":"blue","h":213.3,"s":"Autre","y":1926,"k":71,"p":"United States"},{"n":"Qantas Airways","c":"#323232","f":"gray","h":0.0,"s":"Transport & Logistique","y":1920,"k":70,"p":"Australia"},{"n":"Visa Inc.","c":"#1434cb","f":"blue","h":229.5,"s":"Finance","y":1958,"k":66,"p":"United States"},{"n":"Lukoil","c":"#e32739","f":"red","h":354.3,"s":"Énergie & Industrie","y":1991,"k":52,"p":"Russia"},{"n":"The Coca-Cola Company","c":"#120f0d","f":"black","h":24.0,"s":"Alimentation & Boissons","y":1886,"k":73,"p":"United States"},{"n":"Victoria’s Secret","c":"#010101","f":"black","h":0.0,"s":"Mode & Luxe","y":1977,"k":60,"p":"United States"},{"n":"Johnson & Johnson","c":"#eb1600","f":"red","h":5.6,"s":"Tech & Télécoms","y":1886,"k":53,"p":"United States"},{"n":"Morgan Stanley","c":"#000000","f":"black","h":0.0,"s":"Finance","y":1924,"k":50,"p":"United States"},{"n":"PepsiCo","c":"#03345a","f":"blue","h":206.2,"s":"Alimentation & Boissons","y":1961,"k":66,"p":"United States"},{"n":"Wizz Air","c":"#b7298a","f":"pink","h":319.0,"s":"Autre","y":2003,"k":53,"p":"Hungary"},{"n":"Accenture","c":"#000000","f":"black","h":0.0,"s":"Tech & Télécoms","y":2001,"k":51,"p":"Ireland"},{"n":"WWE","c":"#d2182a","f":"red","h":354.2,"s":"Autre","y":1952,"k":90,"p":"United States"},{"n":"Kia","c":"#131e29","f":"black","h":210.0,"s":"Automobile","y":1944,"k":80,"p":"South Korea"},{"n":"AT&T","c":"#00a8e0","f":"blue","h":195.0,"s":"Tech & Télécoms","y":2005,"k":72,"p":"United States"},{"n":"Lamborghini","c":"#000000","f":"black","h":0.0,"s":"Automobile","y":1948,"k":87,"p":"Italy"},{"n":"Lancia","c":"#000000","f":"black","h":0.0,"s":"Automobile","y":1906,"k":61,"p":"Italy"},{"n":"Land Rover","c":"#0c121c","f":"blue","h":217.5,"s":"Automobile","y":1978,"k":67,"p":"United Kingdom"},{"n":"Maserati","c":"#000000","f":"black","h":0.0,"s":"Automobile","y":1914,"k":63,"p":"Italy"},{"n":"Mazda","c":"#000000","f":"black","h":0.0,"s":"Automobile","y":1920,"k":82,"p":"Japan"},{"n":"Mercedes-Benz","c":"#131823","f":"black","h":221.2,"s":"Automobile","y":1926,"k":121,"p":"Germany"},{"n":"Mitsubishi Motors","c":"#e60013","f":"red","h":355.0,"s":"Automobile","y":1970,"k":61,"p":"Japan"},{"n":"IBM","c":"#2074c7","f":"blue","h":209.8,"s":"Tech & Télécoms","y":1911,"k":113,"p":"United States"},{"n":"Credit Suisse","c":"#183964","f":"blue","h":213.9,"s":"Finance","y":1856,"k":53,"p":"Switzerland"},{"n":"IMDb","c":"#010100","f":"black","h":60.0,"s":"Autre","y":1990,"k":134,"p":"United Kingdom"},{"n":"Sony Mobile Communications","c":"#000000","f":"black","h":0.0,"s":"Tech & Télécoms","y":2001,"k":65,"p":"Japan"},{"n":"Meta Platforms","c":"#0082fd","f":"blue","h":209.2,"s":"Tech & Télécoms","y":2004,"k":88,"p":"United States"},{"n":"Aegean Airlines","c":"#00217a","f":"blue","h":223.8,"s":"Transport & Logistique","y":1987,"k":51,"p":"Greece"},{"n":"McDonald's","c":"#db0007","f":"red","h":358.1,"s":"Alimentation & Boissons","y":1940,"k":139,"p":"United States"},{"n":"Q384060","c":"#000000","f":"black","h":0.0,"s":"Médias & Divertissement","y":2007,"k":71,"p":"United States"},{"n":"Amazon","c":"#ff6201","f":"orange","h":22.9,"s":"Tech & Télécoms","y":1994,"k":125,"p":"United States"},{"n":"Universal Music Group","c":"#000000","f":"black","h":0.0,"s":"Médias & Divertissement","y":1934,"k":65,"p":"United States"},{"n":"Adidas AG","c":"#000000","f":"black","h":0.0,"s":"Mode & Luxe","y":1924,"k":107,"p":"Germany"},{"n":"Burberry","c":"#000000","f":"black","h":0.0,"s":"Mode & Luxe","y":1856,"k":52,"p":"United Kingdom"},{"n":"Canonical Ltd.","c":"#e95420","f":"orange","h":15.5,"s":"Tech & Télécoms","y":2004,"k":50,"p":"United Kingdom"},{"n":"AirAsia","c":"#ff0000","f":"red","h":0.0,"s":"Autre","y":1993,"k":50,"p":"Malaysia"},{"n":"Air Liquide","c":"#0c1d6c","f":"blue","h":229.4,"s":"Énergie & Industrie","y":1902,"k":55,"p":"Canada"},{"n":"Opel","c":"#000000","f":"black","h":0.0,"s":"Automobile","y":1862,"k":88,"p":"Germany"},{"n":"Porsche","c":"#cb9e61","f":"orange","h":34.5,"s":"Automobile","y":1931,"k":91,"p":"Germany"},{"n":"Sony Group","c":"#113360","f":"blue","h":214.2,"s":"Tech & Télécoms","y":1946,"k":114,"p":"Japan"},{"n":"Ajinomoto","c":"#ed1c24","f":"red","h":357.7,"s":"Alimentation & Boissons","y":1917,"k":52,"p":"Japan"},{"n":"Ford Motor Company","c":"#01085a","f":"blue","h":235.3,"s":"Automobile","y":1903,"k":117,"p":"United States"},{"n":"Turkish Airlines","c":"#c7090b","f":"red","h":359.4,"s":"Transport & Logistique","y":1933,"k":89,"p":"Turkey"},{"n":"Konami","c":"#990014","f":"red","h":352.2,"s":"Tech & Télécoms","y":1969,"k":59,"p":"Japan"},{"n":"Caterpillar Inc.","c":"#000000","f":"black","h":0.0,"s":"Énergie & Industrie","y":1925,"k":51,"p":"United States"},{"n":"Canadian Broadcasting Corporation","c":"#d8232a","f":"red","h":357.7,"s":"Médias & Divertissement","y":1936,"k":52,"p":"Canada"},{"n":"Q463094","c":"#004c93","f":"blue","h":209.0,"s":"Tech & Télécoms","y":1974,"k":56,"p":"Taiwan"},{"n":"Reebok","c":"#e41d1b","f":"red","h":0.6,"s":"Mode & Luxe","y":1895,"k":52,"p":"United States"},{"n":"Verizon","c":"#f50a23","f":"red","h":353.6,"s":"Tech & Télécoms","y":1983,"k":50,"p":"United States"},{"n":"Grupo Televisa","c":"#000000","f":"black","h":0.0,"s":"Médias & Divertissement","y":1973,"k":105,"p":"Mexico"},{"n":"Tesla","c":"#e82127","f":"red","h":358.2,"s":"Automobile","y":2003,"k":112,"p":"United States"},{"n":"Q481778","c":"#88b918","f":"green","h":78.3,"s":"Tech & Télécoms","y":1976,"k":61,"p":"Taiwan"},{"n":"Q483551","c":"#0053e2","f":"blue","h":218.0,"s":"Distribution","y":1962,"k":84,"p":"United States"},{"n":"Nike","c":"#000000","f":"black","h":0.0,"s":"Mode & Luxe","y":1964,"k":89,"p":"United States"},{"n":"Red Hat","c":"#ee0000","f":"red","h":0.0,"s":"Tech & Télécoms","y":1993,"k":60,"p":"United States"},{"n":"Kodak","c":"#e30613","f":"red","h":356.5,"s":"Énergie & Industrie","y":1880,"k":64,"p":"United States"},{"n":"Allianz SE","c":"#003781","f":"blue","h":214.4,"s":"Finance","y":1890,"k":49,"p":"Germany"},{"n":"Tesco","c":"#da3939","f":"red","h":0.0,"s":"Distribution","y":1919,"k":56,"p":"United Kingdom"},{"n":"Bank of America","c":"#012169","f":"blue","h":221.5,"s":"Finance","y":1998,"k":61,"p":"United States"},{"n":"PricewaterhouseCoopers","c":"#fd5108","f":"orange","h":17.9,"s":"Services","y":1998,"k":54,"p":"United Kingdom"},{"n":"DHL","c":"#d50229","f":"red","h":348.9,"s":"Transport & Logistique","y":1969,"k":55,"p":"Germany"},{"n":"Mastercard","c":"#f79e1b","f":"orange","h":35.7,"s":"Finance","y":1966,"k":64,"p":"United States"},{"n":"Toshiba","c":"#e61e1e","f":"red","h":0.0,"s":"Tech & Télécoms","y":1875,"k":75,"p":"Japan"},{"n":"GMM Grammy","c":"#17509d","f":"blue","h":214.5,"s":"Médias & Divertissement","y":1983,"k":67,"p":"Thailand"},{"n":"Coursera","c":"#0056d2","f":"blue","h":215.4,"s":"Tech & Télécoms","y":2012,"k":67,"p":"United States"},{"n":"DreamWorks Animation","c":"#092e6d","f":"blue","h":217.8,"s":"Tech & Télécoms","y":1994,"k":58,"p":"United States"},{"n":"Southwest Airlines","c":"#304db4","f":"blue","h":226.8,"s":"Transport & Logistique","y":1967,"k":54,"p":"United States"},{"n":"LVMH","c":"#000000","f":"black","h":0.0,"s":"Distribution","y":1987,"k":56,"p":"France"},{"n":"Quora","c":"#b92b27","f":"red","h":1.6,"s":"Autre","y":2009,"k":56,"p":"United States"},{"n":"Air China","c":"#000000","f":"black","h":0.0,"s":"Autre","y":1988,"k":59,"p":"People's Republic of China"},{"n":"Bamboo Airways","c":"#073972","f":"blue","h":212.0,"s":"Autre","y":2018,"k":71,"p":"Vietnam"},{"n":"KFC","c":"#f5002b","f":"red","h":349.5,"s":"Alimentation & Boissons","y":1930,"k":98,"p":"United States"},{"n":"Ericsson","c":"#000000","f":"black","h":0.0,"s":"Tech & Télécoms","y":1876,"k":61,"p":"Sweden"},{"n":"Yandex","c":"#000000","f":"black","h":0.0,"s":"Tech & Télécoms","y":2000,"k":74,"p":"Russia"},{"n":"ABB Group","c":"#ff000f","f":"red","h":356.5,"s":"Énergie & Industrie","y":1988,"k":49,"p":"Switzerland"},{"n":"Sharp Corporation","c":"#e6000d","f":"red","h":356.6,"s":"Tech & Télécoms","y":1912,"k":58,"p":"Japan"},{"n":"Hitachi","c":"#000000","f":"black","h":0.0,"s":"Tech & Télécoms","y":1910,"k":60,"p":"Japan"},{"n":"Panasonic Holdings Corporation","c":"#0041c0","f":"blue","h":219.7,"s":"Tech & Télécoms","y":1918,"k":79,"p":"Japan"},{"n":"Toyota","c":"#000000","f":"black","h":0.0,"s":"Automobile","y":1937,"k":149,"p":"Japan"},{"n":"Christian Dior","c":"#000000","f":"black","h":0.0,"s":"Autre","y":1946,"k":56,"p":"France"},{"n":"Qualcomm","c":"#3253dc","f":"blue","h":228.4,"s":"Tech & Télécoms","y":1985,"k":56,"p":"United States"},{"n":"SAP","c":"#01a7e3","f":"blue","h":195.9,"s":"Tech & Télécoms","y":1972,"k":64,"p":"Germany"},{"n":"ByteDance","c":"#3259b4","f":"blue","h":222.0,"s":"Tech & Télécoms","y":2016,"k":53,"p":"People's Republic of China"},{"n":"Hyundai Motor Company","c":"#003984","f":"blue","h":214.1,"s":"Automobile","y":1967,"k":77,"p":"South Korea"},{"n":"Realme","c":"#302911","f":"yellow","h":46.5,"s":"Tech & Télécoms","y":2018,"k":51,"p":"People's Republic of China"},{"n":"Sony Music","c":"#ff0000","f":"red","h":0.0,"s":"Médias & Divertissement","y":2009,"k":63,"p":"United States"},{"n":"eBay","c":"#0969f8","f":"blue","h":215.9,"s":"Tech & Télécoms","y":1995,"k":91,"p":"United States"},{"n":"Baskin-Robbins","c":"#402021","f":"red","h":358.1,"s":"Autre","y":1945,"k":116,"p":"United States"},{"n":"Aeroflot","c":"#00529c","f":"blue","h":208.5,"s":"Transport & Logistique","y":1923,"k":75,"p":"Russia"},{"n":"MyHeritage","c":"#db682c","f":"orange","h":20.6,"s":"Autre","y":2003,"k":52,"p":"Israel"},{"n":"Togg","c":"#00c1e6","f":"cyan","h":189.7,"s":"Automobile","y":2018,"k":72,"p":"Turkey"},{"n":"Rolex","c":"#005e37","f":"green","h":155.1,"s":"Énergie & Industrie","y":1905,"k":67,"p":"Switzerland"},{"n":"Canon Inc.","c":"#bf1920","f":"red","h":357.5,"s":"Tech & Télécoms","y":1937,"k":71,"p":"Japan"},{"n":"Airbnb","c":"#ff5a5f","f":"red","h":358.2,"s":"Services","y":2008,"k":53,"p":"United States"},{"n":"Vilnius University","c":"#7b003f","f":"pink","h":329.3,"s":"Autre","y":1579,"k":54,"p":"Lithuania"},{"n":"Boeing","c":"#0033a1","f":"blue","h":221.0,"s":"Transport & Logistique","y":1916,"k":107,"p":"United States"},{"n":"Deutsche Bank","c":"#0018a8","f":"blue","h":231.4,"s":"Finance","y":1870,"k":70,"p":"Germany"},{"n":"Airbus Commercial Aircraft","c":"#00205b","f":"blue","h":218.9,"s":"Énergie & Industrie","y":1969,"k":97,"p":"France"},{"n":"Saudi Aramco","c":"#59595e","f":"gray","h":240.0,"s":"Énergie & Industrie","y":1932,"k":68,"p":"Saudi Arabia"},{"n":"Versace","c":"#000000","f":"black","h":0.0,"s":"Mode & Luxe","y":1978,"k":61,"p":"Italy"},{"n":"TSMC","c":"#e60012","f":"red","h":355.3,"s":"Tech & Télécoms","y":1987,"k":55,"p":"Taiwan"},{"n":"Lockheed Martin","c":"#003e69","f":"blue","h":204.6,"s":"Tech & Télécoms","y":1995,"k":70,"p":"United States"},{"n":"AstraZeneca","c":"#8a0051","f":"pink","h":324.8,"s":"Santé","y":1913,"k":55,"p":"Sweden"},{"n":"Hanna-Barbera","c":"#f90000","f":"red","h":0.0,"s":"Médias & Divertissement","y":1957,"k":54,"p":"United States"},{"n":"The Walt Disney Company","c":"#231f20","f":"black","h":345.0,"s":"Médias & Divertissement","y":1923,"k":142,"p":"United States"},{"n":"Fuji Television","c":"#000000","f":"black","h":0.0,"s":"Autre","y":1959,"k":50,"p":"Japan"},{"n":"Uber","c":"#010202","f":"black","h":180.0,"s":"Tech & Télécoms","y":2009,"k":73,"p":"United States"},{"n":"Nintendo","c":"#ee4f5b","f":"red","h":355.5,"s":"Tech & Télécoms","y":1889,"k":133,"p":"Japan"},{"n":"Hewlett-Packard","c":"#024ad8","f":"blue","h":219.8,"s":"Tech & Télécoms","y":1939,"k":86,"p":"United States"},{"n":"Siemens","c":"#009999","f":"cyan","h":180.0,"s":"Tech & Télécoms","y":1847,"k":79,"p":"Germany"},{"n":"General Motors","c":"#0371cf","f":"blue","h":207.6,"s":"Automobile","y":1908,"k":90,"p":"United States"},{"n":"Sony Pictures","c":"#000000","f":"black","h":0.0,"s":"Médias & Divertissement","y":1987,"k":59,"p":"United States"},{"n":"East India Company","c":"#c8102e","f":"red","h":350.2,"s":"Autre","y":1600,"k":95,"p":"United Kingdom of Great Britain and Ireland"},{"n":"Aer Lingus","c":"#006472","f":"cyan","h":187.4,"s":"Transport & Logistique","y":1936,"k":53,"p":"Ireland"},{"n":"Domino's Pizza","c":"#0092e5","f":"blue","h":201.7,"s":"Alimentation & Boissons","y":1960,"k":57,"p":"United States"},{"n":"Hermès","c":"#000000","f":"black","h":0.0,"s":"Mode & Luxe","y":1837,"k":59,"p":"France"},{"n":"Dunkin'","c":"#ef6a00","f":"orange","h":26.6,"s":"Alimentation & Boissons","y":1950,"k":55,"p":"United States"},{"n":"Tencent","c":"#0052d9","f":"blue","h":217.3,"s":"Tech & Télécoms","y":1998,"k":60,"p":"People's Republic of China"},{"n":"Pan Am","c":"#2b67ac","f":"blue","h":212.1,"s":"Autre","y":1927,"k":55,"p":"United States"},{"n":"British Airways","c":"#1a4b9f","f":"blue","h":217.9,"s":"Autre","y":1919,"k":84,"p":"United Kingdom"},{"n":"Seoul Broadcasting System","c":"#0186ce","f":"blue","h":201.1,"s":"Autre","y":1990,"k":69,"p":"South Korea"},{"n":"Lufthansa","c":"#0a1e3f","f":"blue","h":217.4,"s":"Transport & Logistique","y":1926,"k":101,"p":"Germany"},{"n":"Deutsche Telekom","c":"#e20074","f":"pink","h":329.2,"s":"Tech & Télécoms","y":1995,"k":50,"p":"Germany"},{"n":"BASF","c":"#000000","f":"black","h":0.0,"s":"Énergie & Industrie","y":1865,"k":59,"p":"Germany"},{"n":"Google","c":"#fd423e","f":"red","h":1.3,"s":"Tech & Télécoms","y":1998,"k":212,"p":"United States"},{"n":"Honda","c":"#cc0000","f":"red","h":0.0,"s":"Automobile","y":1948,"k":105,"p":"Japan"},{"n":"Stellantis","c":"#233781","f":"blue","h":227.2,"s":"Automobile","y":2021,"k":49,"p":"Netherlands"}];
+
+const FAMILIES = [
+  ["red", "Rouge", "#e0352b"], ["orange", "Orange", "#f08a24"], ["yellow", "Jaune", "#f5cc1f"],
+  ["green", "Vert", "#2e9e55"], ["cyan", "Cyan", "#1fb3c9"], ["blue", "Bleu", "#2a5fd0"],
+  ["purple", "Violet", "#7a4cc2"], ["pink", "Rose", "#d9468f"],
+  ["black", "Noir", "#111111"], ["gray", "Gris", "#8f8f8f"], ["white", "Blanc", "#f4f4f4"],
+];
+const FAM = Object.fromEntries(FAMILIES.map(([k, l, c]) => [k, { l, c }]));
+const ACHRO = new Set(["black", "gray", "white"]);
+const NS = "http://www.w3.org/2000/svg";
+const CX = 500, CY = 500, R0 = 132, R1 = 396, RING = 418;
+const Y0 = 1800, Y1 = 2025, YEAR_AXIS = 296;
+const BG = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+
+const el = (tag, attrs = {}, parent) => {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (parent) parent.appendChild(n);
+  return n;
+};
+const pct = (a, b) => (b ? (100 * a / b) : 0);
+const fmt = (x) => x.toLocaleString("fr-FR", { maximumFractionDigits: 0 });
+
+// ---------- géométrie ----------
+const kMin = Math.min(...DATA.map(d => d.k)), kMax = Math.max(...DATA.map(d => d.k));
+const radiusOf = (k) => 2.6 + 7.4 * Math.sqrt((k - kMin) / Math.max(1, kMax - kMin));
+const yearR = (y) => R0 + 14 + (R1 - R0 - 14) * (Math.min(Math.max(y ?? Y0, Y0), Y1) - Y0) / (Y1 - Y0);
+
+// Position cible + relaxation anti-chevauchement (grille spatiale).
+let seed = 7; const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const nodes = DATA.map(d => {
+  const r = radiusOf(d.k);
+  if (ACHRO.has(d.f)) {
+    const a = rand() * 2 * Math.PI, rr = Math.sqrt(rand()) * (R0 - 20);
+    return { d, r, achro: true, tx: CX, ty: CY, x: CX + rr * Math.cos(a), y: CY + rr * Math.sin(a) };
+  }
+  const a = (d.h - 90) * Math.PI / 180, rr = yearR(d.y);
+  const tx = CX + rr * Math.cos(a), ty = CY + rr * Math.sin(a);
+  return { d, r, achro: false, tx, ty, x: tx + (rand() - .5), y: ty + (rand() - .5) };
+});
+
+(function relax() {
+  const cell = 24, pad = 1.2;
+  for (let it = 0; it < 140; it++) {
+    const grid = new Map();
+    nodes.forEach((n, i) => {
+      const key = `${Math.floor(n.x / cell)},${Math.floor(n.y / cell)}`;
+      (grid.get(key) || grid.set(key, []).get(key)).push(i);
+    });
+    for (const n of nodes) {
+      const gx = Math.floor(n.x / cell), gy = Math.floor(n.y / cell);
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+        for (const j of grid.get(`${gx + dx},${gy + dy}`) || []) {
+          const m = nodes[j]; if (m === n) continue;
+          let vx = n.x - m.x, vy = n.y - m.y, dist = Math.hypot(vx, vy) || .01;
+          const min = n.r + m.r + pad;
+          if (dist < min) { const push = (min - dist) / 2 / dist; n.x += vx * push; n.y += vy * push; m.x -= vx * push; m.y -= vy * push; }
+        }
+      }
+    }
+    const k = it < 100 ? .06 : .02;
+    for (const n of nodes) {
+      n.x += (n.tx - n.x) * k * (n.achro ? .5 : 1); n.y += (n.ty - n.y) * k * (n.achro ? .5 : 1);
+      const vx = n.x - CX, vy = n.y - CY, dist = Math.hypot(vx, vy);
+      if (n.achro && dist > R0 - 10 - n.r) { const s = (R0 - 10 - n.r) / dist; n.x = CX + vx * s; n.y = CY + vy * s; }
+      if (!n.achro && dist < R0 + 4 + n.r) { const s = (R0 + 4 + n.r) / dist; n.x = CX + vx * s; n.y = CY + vy * s; }
+      if (!n.achro && dist > R1 + 6) { const s = (R1 + 6) / dist; n.x = CX + vx * s; n.y = CY + vy * s; }
+    }
+  }
+})();
+
+// ---------- dessin ----------
+const G = document.getElementById("wheelG");
+function drawScaffold(g) {
+  // Anneau spectral : 360 segments de teinte.
+  const ring = el("g", { "aria-hidden": "true" }, g);
+  for (let h = 0; h < 360; h += 1) {
+    const a0 = (h - 90.6) * Math.PI / 180, a1 = (h - 89.4 + 1) * Math.PI / 180, r0 = RING, r1 = RING + 9;
+    el("path", {
+      d: `M${CX + r0 * Math.cos(a0)},${CY + r0 * Math.sin(a0)} L${CX + r1 * Math.cos(a0)},${CY + r1 * Math.sin(a0)} A${r1},${r1} 0 0 1 ${CX + r1 * Math.cos(a1)},${CY + r1 * Math.sin(a1)} L${CX + r0 * Math.cos(a1)},${CY + r0 * Math.sin(a1)} A${r0},${r0} 0 0 0 ${CX + r0 * Math.cos(a0)},${CY + r0 * Math.sin(a0)}Z`,
+      fill: `hsl(${h} 78% 52%)`,
+    }, ring);
+  }
+  // Anneaux d'années.
+  const years = el("g", { "aria-hidden": "true" }, g);
+  for (const y of [1850, 1900, 1950, 2000]) {
+    const r = yearR(y);
+    el("circle", { cx: CX, cy: CY, r, fill: "none", stroke: "rgba(242,239,233,.08)", "stroke-width": 1 }, years);
+    const a = (YEAR_AXIS - 90) * Math.PI / 180;
+    const t = el("text", { x: CX + r * Math.cos(a), y: CY + r * Math.sin(a) - 3, fill: "#7d7972", "font-size": 11,
+      "text-anchor": "middle", "font-family": "Inter, sans-serif", stroke: BG, "stroke-width": 4, "paint-order": "stroke" }, years);
+    t.textContent = y;
+  }
+  { const a = (YEAR_AXIS - 90) * Math.PI / 180, r = yearR(Y0);
+    const t = el("text", { x: CX + r * Math.cos(a), y: CY + r * Math.sin(a) - 3, fill: "#7d7972", "font-size": 11, "text-anchor": "middle",
+      "font-family": "Inter, sans-serif", stroke: BG, "stroke-width": 4, "paint-order": "stroke" }, years);
+    t.textContent = "≤ 1800"; }
+  el("circle", { cx: CX, cy: CY, r: R0 - 2, fill: "none", stroke: "rgba(242,239,233,.14)", "stroke-dasharray": "2 4" }, years);
+  // Repères de familles sur l'anneau.
+  for (const [deg, name] of [[0, "Rouge"], [27, "Orange"], [52, "Jaune"], [115, "Vert"], [180, "Cyan"], [225, "Bleu"], [272, "Violet"], [318, "Rose"]]) {
+    const a = (deg - 90) * Math.PI / 180, r = RING + 24 + 22 * Math.abs(Math.cos(a));
+    const t = el("text", { x: CX + r * Math.cos(a), y: CY + r * Math.sin(a) + 4, fill: "#9a968e", "font-size": 12,
+      "text-anchor": "middle", "font-family": "Inter, sans-serif", "letter-spacing": "1.5" }, years);
+    t.textContent = name.toUpperCase();
+  }
+}
+drawScaffold(G);
+
+const dotsG = el("g", {}, G);
+nodes.forEach(n => {
+  const darkAchro = n.d.f === "black";
+  n.el = el("circle", {
+    cx: n.x.toFixed(1), cy: n.y.toFixed(1), r: n.r.toFixed(2), fill: n.d.c,
+    stroke: darkAchro ? "#5d5a55" : BG, "stroke-width": darkAchro ? 1 : 1.2,
+  }, dotsG);
+});
+const coreLabel = el("text", { x: CX, y: CY + R0 + 0, "text-anchor": "middle", fill: "#6f6b65", "font-size": 0 }, G);
+
+// ---------- filtres & panneau ----------
+const sectors = Object.entries(DATA.reduce((m, d) => (m[d.s] = (m[d.s] || 0) + 1, m), {}))
+  .sort((a, b) => (a[0] === "Autre") - (b[0] === "Autre") || b[1] - a[1]);
+let current = null;
+const chips = document.getElementById("chips");
+const mkChip = (label, value, n) => {
+  const b = document.createElement("button");
+  b.className = "chip"; b.type = "button"; b.setAttribute("aria-pressed", value === current);
+  b.innerHTML = `${label}<small>${n}</small>`;
+  b.onclick = () => select(value);
+  chips.appendChild(b); return b;
+};
+const chipEls = [[null, mkChip("Toutes", null, DATA.length)], ...sectors.map(([s, n]) => [s, mkChip(s, s, n)])];
+
+const dist = (list) => {
+  const c = {}; list.forEach(d => c[d.f] = (c[d.f] || 0) + 1);
+  return FAMILIES.map(([k]) => [k, c[k] || 0]);
+};
+const ALL = Object.fromEntries(dist(DATA));
+
+function insightFor(list, sector) {
+  const n = list.length;
+  if (!sector) {
+    const top = dist(list).sort((a, b) => b[1] - a[1]);
+    const chroma = top.filter(([k]) => !ACHRO.has(k));
+    const mono = top.filter(([k]) => ACHRO.has(k)).reduce((s, [, v]) => s + v, 0);
+    return `Le <b>${FAM[chroma[0][0]].l.toLowerCase()}</b> domine : ${fmt(pct(chroma[0][1], n))} % des marques. ` +
+           `${fmt(pct(mono, n))} % se passent de couleur et misent sur le noir, le gris ou le blanc.`;
+  }
+  if (n < 15) return `Trop peu de marques (${n}) pour conclure sur ce secteur.`;
+  let best = null;
+  for (const [k, v] of dist(list)) {
+    if (v < Math.max(5, .05 * n)) continue;
+    const ratio = (v / n) / (ALL[k] / DATA.length);
+    if (!best || ratio > best.ratio) best = { k, v, ratio };
+  }
+  if (!best || best.ratio < 1.25) return `Aucune couleur n'y est nettement plus fréquente qu'ailleurs.`;
+  return `Le <b>${FAM[best.k].l.toLowerCase()}</b> y est <b>×${best.ratio.toFixed(1).replace(".", ",")}</b> plus fréquent ` +
+         `que dans l'ensemble des marques (${fmt(pct(best.v, n))} % contre ${fmt(pct(ALL[best.k], DATA.length))} %).`;
+}
+
+function select(sector) {
+  current = sector;
+  chipEls.forEach(([v, b]) => b.setAttribute("aria-pressed", v === sector));
+  const list = sector ? DATA.filter(d => d.s === sector) : DATA;
+  nodes.forEach(n => n.el.setAttribute("opacity", !sector || n.d.s === sector ? 1 : .1));
+  document.getElementById("selLabel").textContent = sector || "Toutes les marques";
+  document.getElementById("count").textContent = fmt(list.length);
+  document.getElementById("insight").innerHTML = insightFor(list, sector);
+  const dd = dist(list).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+  document.getElementById("bar").innerHTML = dd.map(([k, v]) =>
+    `<span style="flex:${v};background:${FAM[k].c}"></span>`).join("");
+  document.getElementById("rows").innerHTML = dd.map(([k, v]) => {
+    const p = pct(v, list.length), base = pct(ALL[k], DATA.length), delta = p - base;
+    const d = sector ? `${delta >= 0 ? "+" : "−"}${fmt(Math.abs(delta))} pt` : "";
+    return `<div class="row"><span class="sw" style="background:${FAM[k].c}"></span><span>${FAM[k].l}</span>` +
+           `<span class="v">${p > 0 && p < 1 ? "<1" : fmt(p)} %</span><span class="d">${d}</span></div>`;
+  }).join("");
+}
+
+// ---------- survol ----------
+const svg = document.getElementById("svg"), tip = document.getElementById("tip"), wheel = document.getElementById("wheel");
+let hot = null;
+svg.addEventListener("pointermove", (e) => {
+  const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+  const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+  let best = null, bd = 16;
+  for (const n of nodes) {
+    if (current && n.d.s !== current) continue;
+    const dd = Math.hypot(n.x - p.x, n.y - p.y) - n.r;
+    if (dd < bd) { bd = dd; best = n; }
+  }
+  if (hot && hot !== best) { hot.el.setAttribute("stroke", hot.d.f === "black" ? "#5d5a55" : BG); hot.el.setAttribute("stroke-width", hot.d.f === "black" ? 1 : 1.2); }
+  hot = best;
+  if (!best) { tip.style.opacity = 0; return; }
+  best.el.setAttribute("stroke", "#f2efe9"); best.el.setAttribute("stroke-width", 2);
+  dotsG.appendChild(best.el);
+  const box = wheel.getBoundingClientRect(), s = box.width / 1000;
+  tip.style.left = `${best.x * s}px`; tip.style.top = `${(best.y - best.r) * s}px`;
+  const d = best.d;
+  tip.innerHTML = `<b>${d.n}</b><span class="m">${d.s}${d.p ? " · " + d.p : ""}</span><br>` +
+                  `<span class="m">${d.y ? "Créée en " + d.y : "Date inconnue"}</span><br>` +
+                  `<i style="background:${d.c}"></i>${FAM[d.f].l} · ${d.c.toUpperCase()}`;
+  tip.style.opacity = 1;
+});
+svg.addEventListener("pointerleave", () => { tip.style.opacity = 0; });
+
+// ---------- tableau ----------
+(function table() {
+  const fams = FAMILIES.filter(([k]) => ALL[k]);
+  let h = `<table><thead><tr><th>Secteur</th><th>n</th>${fams.map(([, l]) => `<th>${l}</th>`).join("")}</tr></thead><tbody>`;
+  for (const [s] of sectors) {
+    const list = DATA.filter(d => d.s === s), c = Object.fromEntries(dist(list));
+    h += `<tr><td>${s}</td><td>${list.length}</td>${fams.map(([k]) => `<td>${fmt(pct(c[k], list.length))} %</td>`).join("")}</tr>`;
+  }
+  document.getElementById("table").innerHTML = h + "</tbody></table>";
+})();
+
+// ---------- texte d'intro ----------
+const years = DATA.filter(d => d.y).map(d => d.y);
+document.getElementById("lede").textContent =
+  `${fmt(DATA.length)} marques parmi les plus connues au monde, chacune peinte dans la couleur principale de son logo. ` +
+  `L'angle donne la teinte, la distance au centre l'année de création, de ${Math.min(...years)} à ${Math.max(...years)}.`;
+
+// ---------- export affiche ----------
+document.getElementById("export").onclick = () => {
+  const W = 1000, H = 1414;
+  const out = el("svg", { xmlns: NS, viewBox: `0 0 ${W} ${H}`, width: 1000 * 4.2, height: 1414 * 4.2 });
+  el("rect", { width: W, height: H, fill: BG }, out);
+  const txt = (x, y, s, attrs) => { const t = el("text", { x, y, fill: "#f2efe9", "font-family": "Fraunces, Georgia, serif", ...attrs }, out); t.textContent = s; return t; };
+  txt(70, 110, "BRAND COLOR INTELLIGENCE", { "font-family": "Inter, sans-serif", "font-size": 13, "letter-spacing": 3, fill: "#9a968e" });
+  txt(70, 190, "La roue chromatique", { "font-size": 68, "font-weight": 300 });
+  txt(70, 262, "des marques", { "font-size": 68, "font-weight": 300, "font-style": "italic" });
+  const g = G.cloneNode(true);
+  g.querySelectorAll('circle[stroke="#f2efe9"]').forEach(c => {  // retire le surlignage du survol
+    c.setAttribute("stroke", c.getAttribute("fill") === "#000000" ? "#5d5a55" : BG); c.setAttribute("stroke-width", 1.2); });
+  g.querySelectorAll("circle[opacity]").forEach(c => c.removeAttribute("opacity"));
+  g.setAttribute("transform", `translate(0, 300)`);
+  out.appendChild(g);
+  const foot = [
+    `${fmt(DATA.length)} marques · angle = teinte du logo · distance au centre = année de création · taille = notoriété`,
+    "Au centre : les marques noir, gris ou blanc. Données : Wikidata, Wikimedia Commons.",
+  ];
+  foot.forEach((s, i) => txt(70, 1335 + i * 22, s, { "font-family": "Inter, sans-serif", "font-size": 13, fill: "#9a968e" }));
+  const blob = new Blob([new XMLSerializer().serializeToString(out)], { type: "image/svg+xml" });
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "roue-chromatique-des-marques.svg" });
+  a.click(); URL.revokeObjectURL(a.href);
+};
+
+select(null);
+</script>
+</body>
+</html>
