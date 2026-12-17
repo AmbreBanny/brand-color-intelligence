@@ -27,7 +27,7 @@ Wikimedia Commons ──►            └─► data/logos/*.png
 
 | Étape | Fichier | Ce qu'elle fait |
 |---|---|---|
-| Collecte | `src/collect.py` | Entreprises notables (≥ 25 articles Wikipédia) avec logo, secteur, date de création et pays ; téléchargement des logos en PNG |
+| Collecte | `src/collect.py` | Entreprises notables (≥ 15 articles Wikipédia) avec logo, secteur, date de création et pays ; téléchargement des logos en PNG |
 | Couleurs | `src/colors.py` | Retire la transparence et le fond uniforme, extrait 5 couleurs (k-means), puis désigne la **couleur de marque** : la teinte chromatique dominante (≥ 10 %), ou à défaut le noir/gris/blanc |
 | Secteurs | `src/sectors.py` | Regroupe les centaines de secteurs Wikidata en 11 macro-secteurs |
 | Analyse | `src/analyze.py`, `sql/` | Tables SQL (DuckDB) et tests statistiques |
@@ -36,7 +36,7 @@ Wikimedia Commons ──►            └─► data/logos/*.png
 
 ```bash
 pip install -r requirements.txt
-python -m src.collect      # environ 10 min, logos inclus
+python -m src.collect      # environ 15 min (logos SVG rendus en PNG localement), --reuse pour reprendre
 python -m src.colors
 python -m src.analyze
 python -m pytest           # tests

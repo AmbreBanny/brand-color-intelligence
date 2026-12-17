@@ -34,7 +34,8 @@ def hue_family(rgb: tuple[int, int, int]) -> str:
     h, l, s = colorsys.rgb_to_hls(*(c / 255 for c in rgb))
     if l >= 0.92:
         return "white"
-    if l <= 0.12:
+    # Un vert ou un bleu très sombre mais saturé reste une couleur (ex. vert Carlsberg).
+    if l <= 0.06 or (l <= 0.16 and s <= 0.4):
         return "black"
     if s <= 0.15 or (l >= 0.85 and s <= 0.3):
         return "gray"

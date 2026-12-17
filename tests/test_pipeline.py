@@ -23,6 +23,8 @@ def test_hue_family():
     assert hue_family((10, 10, 10)) == "black"
     assert hue_family((128, 128, 128)) == "gray"
     assert hue_family((30, 180, 60)) == "green"
+    assert hue_family((0, 50, 30)) == "green"    # vert très sombre mais saturé
+    assert hue_family((32, 32, 31)) == "black"   # noir adouci
 
 
 def test_transparent_logo(tmp_path):
