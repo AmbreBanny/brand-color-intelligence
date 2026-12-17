@@ -2,10 +2,10 @@
 
 Sorties :
   data/raw/companies.csv   une ligne par entreprise
-  data/logos/<qid>.png     logo rendu en PNG (256 px de large)
+  data/logos/<qid>.png     logo rendu en PNG (330 px de large)
 
 Usage :
-  python -m src.collect --min-sitelinks 25 --limit 1500
+  python -m src.collect [--reuse]
 """
 from __future__ import annotations
 
@@ -17,10 +17,14 @@ import time
 from pathlib import Path
 from urllib.parse import quote, unquote
 
-import cairosvg
 import pandas as pd
 import requests
 from PIL import Image
+
+try:  # cairo n'est pas toujours installé (Windows notamment)
+    import cairosvg
+except (ImportError, OSError):
+    cairosvg = None
 
 SPARQL_URL = "https://query.wikidata.org/sparql"
 # Wikimedia bride fortement les robots sans contact : renseigner BCI_CONTACT
@@ -126,18 +130,22 @@ def fetch_companies(s: requests.Session, min_sitelinks: int, limit: int) -> pd.D
 
 
 def logo_url(filename: str) -> str:
-    """URL du fichier original sur upload.wikimedia.org (chemin dérivé du MD5 du nom).
+    """URL du logo à télécharger.
 
-    On évite les vignettes générées à la volée (Special:FilePath?width=…), fortement
-    limitées en débit, et on rend les SVG nous-mêmes.
+    - Avec cairosvg : le fichier original (upload.wikimedia.org, chemin dérivé du MD5
+      du nom), les SVG étant rendus localement.
+    - Sans cairosvg : pour un SVG, le PNG rendu par Wikimedia (Special:FilePath).
     """
+    if filename.lower().endswith(".svg") and cairosvg is None:
+        return (f"https://commons.wikimedia.org/wiki/Special:FilePath/"
+                f"{quote(filename)}?width={LOGO_WIDTH}")
     name = filename.replace(" ", "_")
     h = hashlib.md5(name.encode()).hexdigest()
     return f"https://upload.wikimedia.org/wikipedia/commons/{h[0]}/{h[:2]}/{quote(name)}"
 
 
 def to_png(content: bytes, filename: str, width: int = LOGO_WIDTH) -> bytes:
-    if filename.lower().endswith(".svg"):
+    if filename.lower().endswith(".svg") and cairosvg is not None:
         return cairosvg.svg2png(bytestring=content, output_width=width)
     img = Image.open(io.BytesIO(content)).convert("RGBA")
     img.thumbnail((width, width * 4))
