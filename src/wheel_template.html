@@ -156,10 +156,11 @@ const yearR = (y) => R0 + 14 + (R1 - R0 - 14) * (Math.min(Math.max(y ?? Y0, Y0),
 
 // Position cible + relaxation anti-chevauchement (grille spatiale).
 let seed = 7; const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const CORE = R0 - 30;  // rayon utile du noyau (place pour son étiquette)
 const nodes = DATA.map(d => {
-  const r = radiusOf(d.k);
+  const r = radiusOf(d.k) * (ACHRO.has(d.f) ? .72 : 1);
   if (ACHRO.has(d.f)) {
-    const a = rand() * 2 * Math.PI, rr = Math.sqrt(rand()) * (R0 - 20);
+    const a = rand() * 2 * Math.PI, rr = Math.sqrt(rand()) * (CORE - 10);
     return { d, r, achro: true, tx: CX, ty: CY, x: CX + rr * Math.cos(a), y: CY + rr * Math.sin(a) };
   }
   const a = (d.h - 90) * Math.PI / 180, rr = yearR(d.y);
@@ -190,7 +191,7 @@ const nodes = DATA.map(d => {
     for (const n of nodes) {
       n.x += (n.tx - n.x) * k * (n.achro ? .5 : 1); n.y += (n.ty - n.y) * k * (n.achro ? .5 : 1);
       const vx = n.x - CX, vy = n.y - CY, dist = Math.hypot(vx, vy);
-      if (n.achro && dist > R0 - 10 - n.r) { const s = (R0 - 10 - n.r) / dist; n.x = CX + vx * s; n.y = CY + vy * s; }
+      if (n.achro && dist > CORE - n.r) { const s = (CORE - n.r) / dist; n.x = CX + vx * s; n.y = CY + vy * s; }
       if (!n.achro && dist < R0 + 4 + n.r) { const s = (R0 + 4 + n.r) / dist; n.x = CX + vx * s; n.y = CY + vy * s; }
       if (!n.achro && dist > R1 + 6) { const s = (R1 + 6) / dist; n.x = CX + vx * s; n.y = CY + vy * s; }
     }
@@ -247,7 +248,7 @@ nodes.forEach(n => {
     stroke: darkAchro ? "#5d5a55" : BG, "stroke-width": darkAchro ? 1 : 1.2,
   }, dotsG);
 });
-const coreLabel = el("text", { x: CX, y: CY + R0 - 24, "text-anchor": "middle", fill: "#9a968e", "font-size": 11,
+const coreLabel = el("text", { x: CX, y: CY + R0 - 12, "text-anchor": "middle", fill: "#9a968e", "font-size": 11,
   "font-family": "Inter, sans-serif", "letter-spacing": "1.2", stroke: BG, "stroke-width": 4, "paint-order": "stroke" }, G);
 const labelsG = el("g", { "aria-hidden": "true" }, G);
 

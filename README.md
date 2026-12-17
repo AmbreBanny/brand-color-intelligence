@@ -3,6 +3,8 @@
 > **La couleur d'une marque dépend-elle de son secteur, de son époque, de son pays ?**
 > Une analyse data de plus de 1 000 identités visuelles d'entreprises, menée par une designer graphique devenue data analyst.
 
+![La roue chromatique des marques](outputs/apercu-affiche.png)
+
 ## Questions
 1. **Secteur** : la tech est-elle vraiment bleue ? L'alimentaire, rouge ? *(chi², V de Cramér, résidus standardisés)*
 2. **Époque** : les marques récentes sont-elles plus saturées, plus colorées, plus minimalistes ? *(Spearman, analyse par période de 20 ans)*
