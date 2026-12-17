@@ -36,6 +36,7 @@ Wikimedia Commons ──►            └─► data/logos/*.png
 
 ```bash
 pip install -r requirements.txt
+export BCI_CONTACT="https://github.com/<toi>/brand-color-intelligence"  # exigé par Wikimedia
 python -m src.collect      # environ 15 min (logos SVG rendus en PNG localement), --reuse pour reprendre
 python -m src.colors
 python -m src.analyze

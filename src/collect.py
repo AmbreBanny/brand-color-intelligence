@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import io
+import os
 import time
 from pathlib import Path
 from urllib.parse import quote, unquote
@@ -22,7 +23,10 @@ import requests
 from PIL import Image
 
 SPARQL_URL = "https://query.wikidata.org/sparql"
-USER_AGENT = "brand-color-intelligence/0.1 (open-source data analysis project)"
+# Wikimedia bride fortement les robots sans contact : renseigner BCI_CONTACT
+# (URL du repo ou e-mail), cf. https://meta.wikimedia.org/wiki/User-Agent_policy
+USER_AGENT = "brand-color-intelligence/0.1 ({})".format(
+    os.environ.get("BCI_CONTACT", "open-source data analysis project"))
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw"
 LOGOS = ROOT / "data" / "logos"
