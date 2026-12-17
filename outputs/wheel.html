@@ -110,6 +110,7 @@
     <span>Distance au centre — année de création</span>
     <span>Taille — notoriété (articles Wikipédia)</span>
     <span>Noyau — marques noir, gris ou blanc</span>
+    <span>Pourcentages — part des marques de chaque couleur</span>
   </div>
 
   <details>
@@ -135,7 +136,7 @@ const FAMILIES = [
 const FAM = Object.fromEntries(FAMILIES.map(([k, l, c]) => [k, { l, c }]));
 const ACHRO = new Set(["black", "gray", "white"]);
 const NS = "http://www.w3.org/2000/svg";
-const CX = 500, CY = 500, R0 = 132, R1 = 396, RING = 418;
+const CX = 500, CY = 500, R0 = 132, R1 = 378, RING = 398;
 const Y0 = 1800, Y1 = 2025, YEAR_AXIS = 296;
 const BG = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
 
@@ -223,14 +224,19 @@ function drawScaffold(g) {
       "font-family": "Inter, sans-serif", stroke: BG, "stroke-width": 4, "paint-order": "stroke" }, years);
     t.textContent = "≤ 1800"; }
   el("circle", { cx: CX, cy: CY, r: R0 - 2, fill: "none", stroke: "rgba(242,239,233,.14)", "stroke-dasharray": "2 4" }, years);
-  // Repères de familles sur l'anneau.
-  for (const [deg, name] of [[0, "Rouge"], [27, "Orange"], [52, "Jaune"], [115, "Vert"], [180, "Cyan"], [225, "Bleu"], [272, "Violet"], [318, "Rose"]]) {
-    const a = (deg - 90) * Math.PI / 180, r = RING + 24 + 22 * Math.abs(Math.cos(a));
-    const t = el("text", { x: CX + r * Math.cos(a), y: CY + r * Math.sin(a) + 4, fill: "#9a968e", "font-size": 12,
-      "text-anchor": "middle", "font-family": "Inter, sans-serif", "letter-spacing": "1.5" }, years);
-    t.textContent = name.toUpperCase();
+  // Repères de familles sur l'anneau : nom + part des marques (mise à jour au filtrage).
+  for (const [deg, key] of [[0, "red"], [27, "orange"], [52, "yellow"], [115, "green"], [180, "cyan"], [225, "blue"], [272, "purple"], [318, "pink"]]) {
+    const a = (deg - 90) * Math.PI / 180, r = RING + 30 + 26 * Math.abs(Math.cos(a));
+    const x = CX + r * Math.cos(a), y = CY + r * Math.sin(a);
+    const t = el("text", { x, y: y - 3, fill: "#9a968e", "font-size": 12, "text-anchor": "middle",
+      "font-family": "Inter, sans-serif", "letter-spacing": "1.5" }, years);
+    t.textContent = FAM[key].l.toUpperCase();
+    const v = el("text", { x, y: y + 14, fill: "#f2efe9", "font-size": 15, "text-anchor": "middle",
+      "font-family": "Fraunces, Georgia, serif" }, years);
+    famLabels[key] = v;
   }
 }
+const famLabels = {};
 drawScaffold(G);
 
 const dotsG = el("g", {}, G);
@@ -241,7 +247,38 @@ nodes.forEach(n => {
     stroke: darkAchro ? "#5d5a55" : BG, "stroke-width": darkAchro ? 1 : 1.2,
   }, dotsG);
 });
-const coreLabel = el("text", { x: CX, y: CY + R0 + 0, "text-anchor": "middle", fill: "#6f6b65", "font-size": 0 }, G);
+const coreLabel = el("text", { x: CX, y: CY + R0 - 24, "text-anchor": "middle", fill: "#9a968e", "font-size": 11,
+  "font-family": "Inter, sans-serif", "letter-spacing": "1.2", stroke: BG, "stroke-width": 4, "paint-order": "stroke" }, G);
+const labelsG = el("g", { "aria-hidden": "true" }, G);
+
+// Noms des marques les plus connues, posés à côté de leur point sans se chevaucher.
+function placeLabels(sector) {
+  labelsG.replaceChildren();
+  const pool = nodes.filter(n => !sector || n.d.s === sector).sort((a, b) => b.d.k - a.d.k);
+  const want = sector ? 14 : 30, boxes = [], fs = 11;
+  const hits = (b) => boxes.some(o => b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y)
+    || Math.hypot(b.x + b.w / 2 - CX, b.y + b.h / 2 - CY) > RING - 8;
+  let placed = 0, achro = 0;
+  for (const n of pool) {
+    if (placed >= want) break;
+    if (n.achro && achro >= (sector ? 3 : 5)) continue;
+    const name = n.d.n.length > 22 ? n.d.n.slice(0, 21) + "…" : n.d.n;
+    const w = name.length * fs * 0.62 + 6, h = fs + 4, gap = n.r + 3;
+    const opts = [
+      { x: n.x + gap, y: n.y - h / 2, anchor: "start" }, { x: n.x - gap - w, y: n.y - h / 2, anchor: "end" },
+      { x: n.x - w / 2, y: n.y - gap - h, anchor: "middle" }, { x: n.x - w / 2, y: n.y + gap, anchor: "middle" },
+    ];
+    const ok = opts.find(b => !hits({ ...b, w, h }));
+    if (!ok) continue;
+    boxes.push({ ...ok, w, h });
+    const tx = ok.anchor === "start" ? ok.x : ok.anchor === "end" ? ok.x + w : ok.x + w / 2;
+    const t = el("text", { x: tx.toFixed(1), y: (ok.y + h - 3.5).toFixed(1), "text-anchor": ok.anchor, fill: "#f2efe9",
+      "font-size": fs, "font-weight": 500, "font-family": "Inter, sans-serif", stroke: BG, "stroke-width": 3.5,
+      "paint-order": "stroke" }, labelsG);
+    t.textContent = name;
+    placed++; if (n.achro) achro++;
+  }
+}
 
 // ---------- filtres & panneau ----------
 const sectors = Object.entries(DATA.reduce((m, d) => (m[d.s] = (m[d.s] || 0) + 1, m), {}))
@@ -289,6 +326,13 @@ function select(sector) {
   chipEls.forEach(([v, b]) => b.setAttribute("aria-pressed", v === sector));
   const list = sector ? DATA.filter(d => d.s === sector) : DATA;
   nodes.forEach(n => n.el.setAttribute("opacity", !sector || n.d.s === sector ? 1 : .1));
+  const fc = Object.fromEntries(dist(list));
+  for (const [k, t] of Object.entries(famLabels)) {
+    const p = pct(fc[k], list.length);
+    t.textContent = p > 0 && p < 1 ? "<1 %" : `${fmt(p)} %`;
+  }
+  coreLabel.textContent = `NOIR · GRIS · BLANC  ${fmt(pct((fc.black || 0) + (fc.gray || 0) + (fc.white || 0), list.length))} %`;
+  placeLabels(sector);
   document.getElementById("selLabel").textContent = sector || "Toutes les marques";
   document.getElementById("count").textContent = fmt(list.length);
   document.getElementById("insight").innerHTML = insightFor(list, sector);
